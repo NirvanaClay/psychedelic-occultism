@@ -40,22 +40,6 @@ const seedQuotes = async () => {
         console.log(`No sourceSlug provided for quote "${quote.text.slice(0, 60)}...". Saving without source.`);
       }
 
-      // Spirituality — already optional and handled well
-      // let spiritualityIds = [];
-      // if (quote.spiritualitySlug && Array.isArray(quote.spiritualitySlug)) {
-      //   spiritualityIds = await Promise.all(
-      //     quote.spiritualitySlug.map(async (slug) => {
-      //       const spiritualItem = await Spirituality.findOne({ slug });
-      //       if (!spiritualItem) {
-      //         console.warn(`Spirituality with slug "${slug}" not found for quote "${quote.text.slice(0, 60)}..."`);
-      //         return null;
-      //       }
-      //       return spiritualItem._id;
-      //     })
-      //   );
-      //   spiritualityIds = spiritualityIds.filter(id => id !== null);
-      // }
-
       let spiritualityIds = [];
 
       if (quote.spiritualitySlugs && Array.isArray(quote.spiritualitySlugs)) {
@@ -77,21 +61,11 @@ const seedQuotes = async () => {
 
         spiritualityIds = spiritualityIds.filter(id => id !== null);
       }
-      // Create and save (person/source can be null)
-      // const newQuote = new Quote({
-      //   text: quote.text,
-      //   person: personId,       // null is allowed
-      //   source: sourceId,       // null is allowed
-      //   spirituality: spiritualityIds,
-      //   likes: quote.likes || 0,
-      //   likedBy: quote.likedBy || [],
-      // });
-
+      
       const newQuote = new Quote({
         text: quote.text,
         person: personId,
         source: sourceId,
-        spiritualities: spiritualityIds,
         likes: quote.likes || 0,
         likedBy: quote.likedBy || [],
       });

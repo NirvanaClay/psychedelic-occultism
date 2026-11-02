@@ -1,120 +1,75 @@
+
 const quoteData = [
-  // Aleister Crowley
-  {
-    text: "Do what thou wilt shall be the whole of the Law.",
-    personSlug: 'aleister-crowley', // Use slug instead of ID
-    sourceSlug: 'the-book-of-the-law', // Use slug instead of ID
-    spiritualitySlugs: ['occultism'],
-    likes: 0,
-    likedBy: [],
-  },
+  // ALEISTER CROWLEY — THE BOOK OF THE LAW
   {
     text: "Every man and every woman is a star.",
-    personSlug: 'aleister-crowley',
-    sourceSlug: 'magick-without-tears',
-    spiritualitySlugs: ['occultism'],
+    personSlug: "aleister-crowley",
+    sourceSlug: "the-book-of-the-law",
+    spiritualitySlugs: ["occultism"],
     likes: 0,
-    likedBy: [],
+    likedBy: []
+  },
+  {
+    text: "Do what thou wilt shall be the whole of the Law.",
+    personSlug: "aleister-crowley",
+    sourceSlug: "the-book-of-the-law",
+    spiritualitySlugs: ["occultism"],
+    likes: 0,
+    likedBy: []
   },
 
-  // Terence McKenna
+  // FRIEDRICH NIETZSCHE — BEYOND GOOD AND EVIL
   {
-    text: "Nature loves courage. You make the commitment, and nature will respond to that commitment by removing impossible obstacles.",
-    personSlug: 'terence-mckenna',
-    sourceSlug: 'food-of-the-gods',
-    spiritualitySlugs: ['psychedelics'],
+    text: "What is done out of love always takes place beyond good and evil.",
+    personSlug: "friedrich-nietzsche",
+    sourceSlug: "beyond-good-and-evil",
+    spiritualitySlugs: [],
     likes: 0,
-    likedBy: [],
+    likedBy: []
   },
   {
-    text: "The imagination is the goal of history. I see culture as an effort to literally realize our collective dreams.",
-    personSlug: 'terence-mckenna',
-    sourceSlug: 'true-hallucinations',
-    spiritualitySlugs: ['psychedelics'],
+    text: "There are no moral phenomena at all, but only a moral interpretation of phenomena.",
+    personSlug: "friedrich-nietzsche",
+    sourceSlug: "beyond-good-and-evil",
+    spiritualitySlugs: [],
     likes: 0,
-    likedBy: [],
-  },
-
-  // Timothy Leary
-  {
-    text: "Turn on, tune in, drop out.",
-    personSlug: 'timothy-leary',
-    sourceSlug: 'the-psychedelic-experience',
-    spiritualitySlugs: ['psychedelics'],
-    likes: 0,
-    likedBy: [],
-  },
-  {
-    text: "You can be anything you want to be. This is the message of psychedelics.",
-    personSlug: 'timothy-leary',
-    sourceSlug: 'politics-of-ecstasy',
-    spiritualitySlugs: ['psychedelics'],
-    likes: 0,
-    likedBy: [],
+    likedBy: []
   },
 
-  // Alan Watts
+  // WILLIAM JAMES — THE VARIETIES OF RELIGIOUS EXPERIENCE
   {
-    text: "You are the universe experiencing itself.",
-    personSlug: 'alan-watts',
-    sourceSlug: 'the-book-on-the-taboo-against-knowing-who-you-are',
-    spiritualitySlugs: ['eastern-spirituality'],
+    text: "The subject of it immediately says that it defies expression.",
+    personSlug: "william-james",
+    sourceSlug: "the-varieties-of-religious-experience",
+    spiritualitySlugs: [],
     likes: 0,
-    likedBy: [],
+    likedBy: []
   },
   {
-    text: "Muddy water is best cleared by leaving it alone.",
-    personSlug: 'alan-watts',
-    sourceSlug: 'the-wisdom-of-insecurity',
-    spiritualitySlugs: ['eastern-spirituality'],
+    text: "Mystical states seem to those who experience them to be also states of knowledge.",
+    personSlug: "william-james",
+    sourceSlug: "the-varieties-of-religious-experience",
+    spiritualitySlugs: [],
     likes: 0,
-    likedBy: [],
-  },
-
-  // John Lilly
-  {
-    text: "In the province of the mind, what one believes to be true either is true or becomes true.",
-    personSlug: 'john-lilly',
-    sourceSlug: 'programming-and-metaprogramming-in-the-human-biocomputer',
-    spiritualitySlugs: ['psychedelics'],
-    likes: 0,
-    likedBy: [],
-  },
-  {
-    text: "All realities are a result of imagination.",
-    personSlug: 'john-lilly',
-    sourceSlug: 'center-of-the-cyclone',
-    spiritualitySlugs: ['psychedelics'],
-    likes: 0,
-    likedBy: [],
+    likedBy: []
   },
 
-  ///The Bible
+  // BIBLE — KING JAMES VERSION
   {
-    text: `Do not judge, or you too will be judged. 
-    For in the same way you judge others, you will be judged, and with the measure you use, it will be measured to you. 
-    Matthew 7:1-2`,
-    sourceSlug: 'bible',
-    spiritualitySlugs: ['christianity'],
+    text: "Judge not, that ye be not judged. — Matthew 7:1",
+    sourceSlug: "bible",
+    spiritualitySlugs: ["christianity"],
     likes: 0,
-    likedBy: [],
+    likedBy: []
   },
   {
-    text: `If you believe, you will receive whatever you ask for in prayer.
-    Matthew 21:22`,
-    sourceSlug: 'bible',
-    spiritualitySlugs: ['christianity'],
+    text: "That which is born of the flesh is flesh; and that which is born of the Spirit is spirit. — John 3:6",
+    sourceSlug: "bible",
+    spiritualitySlugs: ["christianity"],
     likes: 0,
-    likedBy: [],
-  },
-  {
-    text: `The wind blows wherever it pleases. You hear its sound, but you cannot tell where it comes from or where it   is going. So it is with everyone born of the spirit. 
-    John 3:8`,
-    sourceSlug: 'bible',
-    spiritualitySlugs: ['christianity'],
-    likes: 0,
-    likedBy: [],
-  },
+    likedBy: []
+  }
 ];
 
 module.exports = quoteData;
+

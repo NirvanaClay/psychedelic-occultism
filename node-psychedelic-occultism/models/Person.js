@@ -11,10 +11,10 @@ const personSchema = new Schema({
   slug: { type: String, required: true, unique: true },
   image: String,
   bio: String,
-  spiritualities: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Spirituality',
-  }],
+  // spiritualities: [{
+  //   type: mongoose.Schema.Types.ObjectId,
+  //   ref: 'Spirituality',
+  // }],
   likes: { type: Number, default: 0 },
   likedBy: [{ type: Schema.Types.ObjectId, ref: 'User' }],
 });

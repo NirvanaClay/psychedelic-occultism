@@ -1,0 +1,114 @@
+.user-profile {
+  max-width: 850px;
+  margin: 30px auto 100px;
+  padding: 20px;
+}
+
+.user-profile__header {
+  margin-bottom: 35px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ddd;
+}
+
+.user-profile__header h1 {
+  margin-bottom: 10px;
+  font-size: 2rem;
+}
+
+.user-profile__header p {
+  margin: 0;
+  opacity: 0.75;
+}
+
+.user-profile__definitions h2 {
+  margin-bottom: 25px;
+}
+
+.user-profile__concepts {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 25px;
+}
+
+.user-profile__concept {
+  padding: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.user-profile__concept h3 {
+  margin: 0 0 18px;
+  font-size: 1.3rem;
+}
+
+.user-profile__concept h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.user-profile__concept h3 a:hover {
+  text-decoration: underline;
+}
+
+.user-profile__definition-list {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 12px;
+}
+
+.user-profile__definition {
+  padding: 15px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+}
+
+.user-profile__definition p {
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+
+.user-profile__definition--primary {
+  background-color: #f4f9f5;
+  border-color: #648b70;
+  color: #222;
+}
+
+.user-profile__definition--primary p {
+  color: #222;
+}
+
+.user-profile__primary-label {
+  display: inline-block;
+  margin-bottom: 10px;
+  color: #376346;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.user-profile__author {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.user-profile__author a {
+  color: inherit;
+}
+
+.user-profile__author a:hover {
+  text-decoration: underline;
+}
+
+.user-profile__interpretations {
+  margin-top: 35px;
+}
+/*# sourceMappingURL=userProfile.css.map */

@@ -50,10 +50,10 @@ const People = () => {
     .sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <div className="entity-list">
+    <div className="people entityList">
       <h1>People</h1>
 
-      <p className="entity-list__intro">
+      <p className="entityList__intro">
         Explore thinkers, philosophers, mystics, and other
         influential figures and their connections to ideas,
         traditions, and sources.
@@ -61,7 +61,7 @@ const People = () => {
 
       <input
         type="text"
-        className="entity-list__search"
+        className="entityList__search"
         placeholder="Search people..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
@@ -74,16 +74,31 @@ const People = () => {
       ) : filteredPeople.length === 0 ? (
         <p>No people found.</p>
       ) : (
-        <div className="entity-list__items">
+        <div className="entityList__items">
           {filteredPeople.map((person) => (
             <Link
               to={`/people/${person.slug}`}
               key={person._id}
-              className="entity-list__item"
+              className="entityList__item"
             >
-              <h2>{person.name}</h2>
+              <div className="entityList__image">
+                {person.image ? (
+                  <img
+                    src={person.image}
+                    alt={person.name}
+                    loading="lazy"
+                  />
+                ) : (
+                  <span className="entityList__placeholder">
+                    {person.name.charAt(0)}
+                  </span>
+                )}
+              </div>
 
-              {person.bio && <p>{person.bio}</p>}
+              <div className="entityList__content">
+                <h2>{person.name}</h2>
+                {person.bio && <p>{person.bio}</p>}
+              </div>
             </Link>
           ))}
         </div>

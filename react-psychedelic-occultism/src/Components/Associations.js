@@ -1,15 +1,14 @@
-
 import { useCallback, useEffect, useState } from 'react';
-import EntitySearch from './EntitySearch';
-import '../Styles/associations.scss';
-
 import { Link } from 'react-router-dom';
+import EntitySearch from './EntitySearch';
 import { getEntityUrl } from '../config/entityRoutes';
+import '../Styles/associations.scss';
 
 const API_URL = 'http://localhost:3001/api';
 
 const Associations = ({ refModel, refId }) => {
   const [associations, setAssociations] = useState([]);
+  const [commonAssociations, setCommonAssociations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -21,10 +20,9 @@ const Associations = ({ refModel, refId }) => {
   });
 
   const fetchAssociations = useCallback(async (signal) => {
-    const token = localStorage.getItem('token');
-
-    if (!token || !refModel || !refId) {
+    if (!refModel || !refId) {
       setAssociations([]);
+      setCommonAssociations([]);
       setLoading(false);
       return;
     }
@@ -33,20 +31,38 @@ const Associations = ({ refModel, refId }) => {
     setError('');
 
     try {
-      const response = await fetch(
-        `${API_URL}/associations/${encodeURIComponent(refModel)}/${encodeURIComponent(refId)}`,
-        {
-          headers: getHeaders(),
-          signal,
-        }
+      const token = localStorage.getItem('token');
+
+      const commonRequest = fetch(
+        `${API_URL}/associations/common/${encodeURIComponent(refModel)}/${encodeURIComponent(refId)}`,
+        { signal }
       );
 
-      if (!response.ok) {
+      const personalRequest = token
+        ? fetch(
+            `${API_URL}/associations/${encodeURIComponent(refModel)}/${encodeURIComponent(refId)}`,
+            { headers: getHeaders(), signal }
+          )
+        : Promise.resolve(null);
+
+      const [commonResponse, personalResponse] = await Promise.all([
+        commonRequest,
+        personalRequest,
+      ]);
+
+      if (!commonResponse.ok || (personalResponse && !personalResponse.ok)) {
         throw new Error('Failed to load associations');
       }
 
-      const data = await response.json();
-      setAssociations(data.associations || []);
+      const commonData = await commonResponse.json();
+      const personalData = personalResponse
+        ? await personalResponse.json()
+        : { associations: [] };
+
+      if (signal?.aborted) return;
+
+      setCommonAssociations(commonData.associations || []);
+      setAssociations(personalData.associations || []);
     } catch (err) {
       if (err.name !== 'AbortError') {
         setError(err.message);
@@ -71,13 +87,26 @@ const Associations = ({ refModel, refId }) => {
       association.entityA.refModel === refModel &&
       String(association.entityA.refId) === String(refId);
 
-    return isEntityA
-      ? association.entityB
-      : association.entityA;
+    return isEntityA ? association.entityB : association.entityA;
   };
+
+  const isPersonallyAssociated = (entity) =>
+    associations.some((association) => {
+      const associated = getAssociatedEntity(association);
+
+      return (
+        associated.refModel === entity.refModel &&
+        String(associated.refId) === String(entity.refId)
+      );
+    });
 
   const handleAdd = async (entity) => {
     if (saving) return;
+
+    if (!localStorage.getItem('token')) {
+      setError('Please log in or create an account to add associations.');
+      return;
+    }
 
     setSaving(true);
     setError('');
@@ -87,10 +116,7 @@ const Associations = ({ refModel, refId }) => {
         method: 'POST',
         headers: getHeaders(),
         body: JSON.stringify({
-          subject: {
-            refModel,
-            refId,
-          },
+          subject: { refModel, refId },
           association: {
             refModel: entity.refModel,
             refId: entity.refId,
@@ -146,6 +172,20 @@ const Associations = ({ refModel, refId }) => {
     }
   };
 
+  const renderEntityName = (entity) => {
+    const entityUrl = getEntityUrl(entity);
+
+    return entityUrl ? (
+      <Link to={entityUrl} className="associations__name">
+        {entity.name || 'Unnamed entity'}
+      </Link>
+    ) : (
+      <span className="associations__name">
+        {entity.name || 'Unnamed entity'}
+      </span>
+    );
+  };
+
   return (
     <section className="associations">
       <div className="associations__header">
@@ -186,52 +226,87 @@ const Associations = ({ refModel, refId }) => {
 
       {loading ? (
         <p>Loading associations...</p>
-      ) : associations.length === 0 ? (
-        <p className="associations__empty">
-          {localStorage.getItem('token')
-            ? 'No associations yet.'
-            : 'Log in or create an account to build your own associations.'}
-        </p>
       ) : (
-        <ul className="associations__list">
-          {associations.map((association) => {
-            const entity = getAssociatedEntity(association);
-            const entityUrl = getEntityUrl(entity);
+        <>
+          <h3>Your Associations</h3>
 
-            return (
-              <li
-                key={association._id}
-                className="associations__item"
-              >
-                <div className="associations__details">
-                {entityUrl ? (
-                  <Link to={entityUrl} className="associations__name">
-                    {entity.name || 'Unnamed entity'}
-                  </Link>
-                ) : (
-                  <span className="associations__name">
-                    {entity.name || 'Unnamed entity'}
-                  </span>
-                )}
+          {associations.length === 0 ? (
+            <p className="associations__empty">
+              {localStorage.getItem('token')
+                ? 'You have not added any associations yet.'
+                : 'Log in or create an account to build your own associations.'}
+            </p>
+          ) : (
+            <ul className="associations__list">
+              {associations.map((association) => {
+                const entity = getAssociatedEntity(association);
 
-                  <span className="associations__type">
-                    {entity.refModel}
-                  </span>
-                </div>
+                return (
+                  <li
+                    key={association._id}
+                    className="associations__item"
+                  >
+                    <div className="associations__details">
+                      {renderEntityName(entity)}
 
-                <button
-                  type="button"
-                  className="associations__remove"
-                  onClick={() => handleRemove(entity)}
-                  disabled={saving}
-                  aria-label={`Remove association with ${entity.name || entity.refModel}`}
-                >
-                  Remove
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                      <span className="associations__type">
+                        {entity.refModel}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="associations__remove"
+                      onClick={() => handleRemove(entity)}
+                      disabled={saving}
+                      aria-label={`Remove association with ${entity.name || entity.refModel}`}
+                    >
+                      Remove
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          <h3>Common Associations</h3>
+
+          {commonAssociations.length === 0 ? (
+            <p className="associations__empty">
+              No community associations yet.
+            </p>
+          ) : (
+            <ul className="associations__list">
+              {commonAssociations.map((entity) => {
+                const associated = isPersonallyAssociated(entity);
+
+                return (
+                  <li
+                    key={`${entity.refModel}:${entity.refId}`}
+                    className="associations__item"
+                  >
+                    <div className="associations__details">
+                      {renderEntityName(entity)}
+
+                      <span className="associations__type">
+                        {entity.refModel} · {entity.count}{' '}
+                        {entity.count === 1 ? 'user' : 'users'}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleAdd(entity)}
+                      disabled={saving || associated}
+                    >
+                      {associated ? 'Associated' : 'Associate'}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
       )}
     </section>
   );

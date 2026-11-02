@@ -16,10 +16,23 @@ router.get('/all', async (req, res) => {
 });
 
 // Get a single quote by ID
+
 router.get('/:id', async (req, res) => {
-  const quote = await Quote.findById(req.params.id).populate('person spiritualities source');
-  if (!quote) return res.status(404).json({ error: 'Quote not found' });
-  res.json(quote);
+  try {
+    const quote = await Quote.findById(req.params.id)
+      .populate('person', 'name slug')
+      .populate('source', 'title slug');
+
+    if (!quote) {
+      return res.status(404).json({ error: 'Quote not found' });
+    }
+
+    res.json(quote);
+  } catch (error) {
+    console.error('Error fetching quote:', error);
+    res.status(500).json({ error: 'Failed to fetch quote' });
+  }
 });
+
 
 module.exports = router;

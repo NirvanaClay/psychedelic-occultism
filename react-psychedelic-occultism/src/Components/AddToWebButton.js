@@ -1,32 +1,31 @@
 import { useState, useEffect, useRef, useParams } from 'react';
 import { fetchWebs, updateWeb, createWeb } from "../api/webs.js";
+import { Link, useLocation } from 'react-router-dom';
+
 import "../Styles/addToWebButton.scss";
 
 const DROPDOWN_TOGGLE_EVENT = 'add-to-web-dropdown-toggle';  // ← new constant
 
-const AddToWebButton = ({ refModel, refId, className, title, children }) => {
+const AddToWebButton = ({ refModel, refId, className, title, children, onSuccess }) => {
   const [creatingWeb, setCreatingWeb] = useState(false);
   const [newWebTitle, setNewWebTitle] = useState('');
   const [webs, setWebs] = useState([]);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [dropdownStyle, setDropdownStyle] = useState({ top: 0, left: 0 });
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const buttonRef = useRef(null);
   const containerRef = useRef(null);  // ← new ref for click-outside
 
-  // useEffect(() => {
-  //   fetchWebs()
-  //     .then((data) => {
-  //       console.log('Fetched webs:', data);
-  //       setWebs(data);
-  //     })
-  //     .catch((err) => {
-  //       console.error('Error fetching webs:', err);
-  //     });
-  // }, []);
+  const location = useLocation();
+  
+  useEffect(() => {
+    setSuccessMessage('');
+    setErrorMessage('');
+    setShowDropdown(false);
+    setCreatingWeb(false);
+    setNewWebTitle('');
+  }, [refId]);
 
-  // Listen for other dropdowns opening → close this one
   useEffect(() => {
     const handleOtherToggle = (e) => {
       const openedRefId = e.detail?.refId;
@@ -51,23 +50,6 @@ const AddToWebButton = ({ refModel, refId, className, title, children }) => {
       // Position calculation
       if (!buttonRef.current) return;
 
-      const buttonRect = buttonRef.current.getBoundingClientRect();
-      const dropdownWidth = 180;
-      const dropdownHeight = 120;
-
-      let top = buttonRect.height + 5;
-      let left = buttonRect.width / 2 - dropdownWidth / 2;
-
-      if (left < 10) left = 10;
-      if (left + dropdownWidth > window.innerWidth - 10) {
-        left = window.innerWidth - dropdownWidth - 10;
-      }
-      if (buttonRect.top + top + dropdownHeight > window.innerHeight) {
-        top = -dropdownHeight - 10;
-      }
-
-      setDropdownStyle({ top, left });
-
       // Tell all other buttons to close
       window.dispatchEvent(
         new CustomEvent(DROPDOWN_TOGGLE_EVENT, { detail: { refId } })
@@ -82,7 +64,8 @@ const AddToWebButton = ({ refModel, refId, className, title, children }) => {
       const token = localStorage.getItem('token');
 
       if (!token) {
-        setErrorMessage('Please log in or create an account to add items to a Web.');
+        // setErrorMessage('Please log in or create an account to add items to a Web.');
+        setErrorMessage('auth-required');
         return;
       }
 
@@ -109,54 +92,60 @@ const AddToWebButton = ({ refModel, refId, className, title, children }) => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showDropdown]);
 
-      const handleCreateWeb = async () => {
-      const title = newWebTitle.trim();
 
-      if (!title) {
-        setErrorMessage('Please enter a web title.');
+  const handleCreateWeb = async () => {
+    const title = newWebTitle.trim();
+
+    try {
+      setErrorMessage('');
+
+      const newWeb = await createWeb({
+        title,
+        description: '',
+        nodes: [],
+      });
+
+      if (!newWeb) {
+        setErrorMessage('Failed to create web.');
         return;
       }
 
-      try {
-        setErrorMessage('');
+      const response = await updateWeb(newWeb._id, {
+        refModel,
+        refId,
+      });
 
-        const newWeb = await createWeb({
-          title,
-          description: '',
-          nodes: [],
-        });
-
-        if (!newWeb) {
-          setErrorMessage('Failed to create web.');
-          return;
-        }
-
-        const response = await updateWeb(newWeb._id, {
-          refModel,
-          refId,
-        });
-
-        if (response?.error) {
-          setErrorMessage(response.error);
-          return;
-        }
-        console.log(response)
-        setWebs((currentWebs) => [...currentWebs, newWeb]);
-        setNewWebTitle('');
-        setCreatingWeb(false);
-        setShowDropdown(false);
-        setSuccessMessage('Web created and item added successfully!');
-      } catch (err) {
-        console.error('Error creating web:', err);
-
-        setErrorMessage(
-          err?.response?.data?.error ||
-          err?.response?.data?.message ||
-          err.message ||
-          'Something went wrong while creating the web.'
-        );
+      if (response?.error) {
+        setErrorMessage(response.error);
+        return;
       }
-    };
+
+      console.log(response);
+
+      setWebs((currentWebs) => [...currentWebs, newWeb]);
+      setNewWebTitle('');
+      setCreatingWeb(false);
+      setShowDropdown(false);
+
+      const message = 'Web created and item added successfully!';
+
+      if (onSuccess) {
+        onSuccess(message);
+      } else {
+        setSuccessMessage(message);
+      }
+    } catch (err) {
+      console.error('Error creating web:', err);
+
+      setErrorMessage(
+        err?.response?.data?.error ||
+        err?.response?.data?.message ||
+        err.message ||
+        'Something went wrong while creating the web.'
+      );
+    }
+  };
+
 
   // Your handleAddToWeb stays 100% unchanged
   const handleAddToWeb = async (webId) => {
@@ -211,10 +200,26 @@ const AddToWebButton = ({ refModel, refId, className, title, children }) => {
       </button>
 
       {showDropdown && (
-        <div className="dropdown-menu show" style={{ top: `${dropdownStyle.top}px`, left: `${dropdownStyle.left}px` }}>
+        <div className="dropdown-menu show">
           <p>Select a web:</p>
           {errorMessage && (
-            <div className="error-message dropdown-error">{errorMessage}</div>
+            <div className="error-message dropdown-error">
+              {errorMessage === 'auth-required' ? (
+                <>
+                  Please{' '}
+                  <Link to="/login" state={{ from: location }}>
+                    log in
+                  </Link>{' '}
+                  or{' '}
+                  <Link to="/register" state={{ from: location }}>
+                    register
+                  </Link>{' '}
+                  to add items to a Web.
+                </>
+              ) : (
+                errorMessage
+              )}
+            </div>
           )}
           <ul>
             {webs.map((web) => (
@@ -224,7 +229,9 @@ const AddToWebButton = ({ refModel, refId, className, title, children }) => {
             ))}
           </ul>
           {webs.length === 0 && (
-            <p>You haven't created any webs yet.</p>
+            <p className="no-webs-message">
+              You haven't created any webs yet.
+            </p>
           )}
 
           {creatingWeb ? (
@@ -240,7 +247,7 @@ const AddToWebButton = ({ refModel, refId, className, title, children }) => {
                 type="text"
                 value={newWebTitle}
                 onChange={(e) => setNewWebTitle(e.target.value)}
-                placeholder="Web title"
+                placeholder="Web title (optional)"
               />
 
               <button
@@ -270,8 +277,6 @@ const AddToWebButton = ({ refModel, refId, className, title, children }) => {
           )}
         </div>
       )}
-
-      {showDropdown && <div className="dropdown-spacer"></div>}
 
       {successMessage && (
         <div className="success-message">{successMessage}</div>

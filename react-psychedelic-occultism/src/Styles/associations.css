@@ -125,6 +125,17 @@
   cursor: not-allowed;
 }
 
+.associations h3 {
+  margin: 24px 0 12px;
+  font-size: 1.15rem;
+}
+
+.associations__type {
+  display: block;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
 .associations__empty {
   color: #777;
   font-style: italic;

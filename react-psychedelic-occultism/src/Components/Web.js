@@ -4,6 +4,12 @@ import { Link, useParams } from 'react-router-dom';
 
 import '../Styles/web.css';
 
+const nodePaths = {
+  Person: (item) => `/people/${item.slug}`,
+  Source: (item) => `/sources/${item._id}`,
+  Quote: (item) => `/quotes/${item._id}`,
+  Spirituality: (item) => `/spirituality/${item._id}`,
+};
 
 const Web = () => {
   const { id } = useParams();
@@ -30,76 +36,83 @@ const Web = () => {
       <h1>{web.title}</h1>
       <p>{web.description}</p>
 
+
       <div className="web-nodes">
         {web.nodes.map((node) => {
           const item = node.refId;
+          if (!item) return null;
+
+          const getPath = nodePaths[node.refModel];
+          const path = getPath ? getPath(item) : null;
+
+          let content;
 
           switch (node.refModel) {
             case 'Person':
-              return (
-                <div
-                  key={`${node.refModel}-${item._id}`}
-                  className="web-node"
-                >
-                  <Link to={`/people/${item.slug}`}>
-                    <h3>{item.name}</h3>
-                  </Link>
-
+              content = (
+                <>
+                  <h3>{item.name}</h3>
                   {item.image && (
                     <img src={item.image} alt={item.name} />
                   )}
-
                   <p>{item.bio}</p>
-                </div>
+                </>
               );
+              break;
 
             case 'Source':
-              return (
-                <div
-                  key={`${node.refModel}-${item._id}`}
-                  className="web-node"
-                >
-                  <Link to={`/sources/${item._id}`}>
-                    <h3>{item.title}</h3>
-                  </Link>
-
+              content = (
+                <>
+                  <h3>{item.title}</h3>
                   {item.image && (
                     <img src={item.image} alt={item.title} />
                   )}
-
                   <p>{item.description}</p>
-                </div>
+                </>
               );
+              break;
 
             case 'Quote':
-              return (
-                <div
-                  key={`${node.refModel}-${item._id}`}
-                  className="web-node"
-                >
+              content = (
+                <>
                   <blockquote>{item.text}</blockquote>
-                </div>
+                  {item.person?.name && <p>{item.person.name}</p>}
+                  {item.source?.title && <p>{item.source.title}</p>}
+                  {item.reference && <p>{item.reference}</p>}
+                </>
               );
+              break;
 
             case 'Spirituality':
-              return (
-                <div
-                  key={`${node.refModel}-${item._id}`}
-                  className="web-node"
-                >
-                  <Link to={`/spirituality/${item._id}`}>
-                    <h3>{item.name}</h3>
-                  </Link>
-
+              content = (
+                <>
+                  <h3>{item.name}</h3>
                   <p>{item.defaultDescription}</p>
-                </div>
+                </>
               );
+              break;
 
             default:
               return null;
           }
+
+          return (
+            <div
+              key={`${node.refModel}-${item._id}`}
+              className="web-node"
+            >
+              {path ? (
+                <Link to={path} className="web-node-link">
+                  {content}
+                </Link>
+              ) : (
+                content
+              )}
+            </div>
+          );
         })}
       </div>
+
     </div>
   );
 };

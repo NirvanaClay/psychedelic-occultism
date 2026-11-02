@@ -1,88 +1,173 @@
 .add-to-web-container {
-  position: relative;
-  display: inline-block; // Keeps button alignment natural
-}
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 320px;
+  margin: 20px auto;
 
-.add-to-web-button {
-  background: #007bff;
-  color: white;
-  border: none;
-  padding: 8px 12px;
-  font-size: 14px;
-  cursor: pointer;
-  border-radius: 5px;
-  transition: background 0.2s ease-in-out;
-
-  &:hover {
-    background: #0056b3;
-  }
-}
-
-.dropdown-menu {
-  position: absolute;
-  background: white;
-  border: 1px solid #ddd;
-  padding: 10px;
-  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
-  min-width: 180px;
-  max-width: 220px;
-  border-radius: 5px;
-  font-size: 14px;
-  color: black;
-
-  p {
-    font-weight: bold;
-    margin: 0;
-    padding-bottom: 5px;
+  .add-to-web-button {
+    display: block;
+    width: 100%;
+    padding: 10px 16px;
+    background: #007bff;
+    color: white;
+    border: 1px solid #007bff;
+    border-radius: 5px;
+    font-size: 14px;
     text-align: center;
-  }
-
-  .dropdown-error {
-    color: #d32f2f;
-    background: rgba(211, 47, 47, 0.1);
-    padding: 5px;
-    margin: 5px 0;
-    border-radius: 3px;
-    font-size: 12px;
-    text-align: center;
-    word-wrap: break-word;
-  }
-
-  ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-
-  li {
-    padding: 8px 10px;
     cursor: pointer;
-    text-align: left;
-    transition: background 0.2s ease-in-out;
-    border-radius: 3px;
+    transition: background-color 0.2s ease-in-out;
 
     &:hover {
-      background: #f0f0f0;
+      background: #0056b3;
     }
+  }
+
+  .dropdown-menu {
+    position: static;
+    width: 100%;
+    margin-top: 10px;
+    padding: 16px;
+    box-sizing: border-box;
+
+    background: white;
+    color: #222;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.15);
+
+    font-size: 14px;
+
+    p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: left;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 12px;
+      max-height: 200px;
+      overflow-y: auto;
+
+      li {
+        padding: 10px;
+        border-radius: 5px;
+        cursor: pointer;
+        text-align: left;
+        overflow-wrap: anywhere;
+        transition: background-color 0.2s;
+
+        &:hover {
+          background: #f0f0f0;
+        }
+      }
+    }
+
+    .no-webs-message {
+      text-align: center;
+      font-weight: normal;
+      color: #666;
+      margin: 10px 0 16px;
+    }
+
+    .dropdown-error {
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 5px;
+      background: #fff0f0;
+      color: #b42318;
+      font-size: 13px;
+      text-align: left;
+      overflow-wrap: anywhere;
+      a {
+        color: #007bff;
+        font-weight: 600;
+        text-decoration: underline;
+
+        &:hover {
+          color: #0056b3;
+        }
+      }
+    }
+
+    // Create Web form
+    .create-web-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+
+      input {
+        width: 100%;
+        padding: 10px;
+        box-sizing: border-box;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font: inherit;
+
+        &:focus {
+          outline: none;
+          border-color: #007bff;
+        }
+      }
+
+      button {
+        flex: 1;
+        padding: 9px 12px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        background: #f5f5f5;
+        color: #222;
+        font: inherit;
+        cursor: pointer;
+
+        &:hover {
+          background: #e8e8e8;
+        }
+
+        &[type="submit"] {
+          background: #007bff;
+          color: white;
+          border-color: #007bff;
+
+          &:hover {
+            background: #0056b3;
+          }
+        }
+      }
+    }
+
+    // Create New Web button
+    > button {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      border: 1px dashed #bbb;
+      border-radius: 5px;
+      background: #f5f5f5;
+      color: #222;
+      font: inherit;
+      cursor: pointer;
+
+      &:hover {
+        background: #e5e5e5;
+      }
+    }
+  }
+
+  .success-message {
+    width: 100%;
+    margin-top: 8px;
+    padding: 8px;
+    box-sizing: border-box;
+    border-radius: 5px;
+    background: #edf7ed;
+    color: #2e7d32;
+    font-size: 13px;
+    text-align: center;
   }
 }
 
-.dropdown-spacer {
-  height: 50px; // Adjustable space at the bottom
-  visibility: hidden; // Keeps it invisible but in the flow
-}
-
-.success-message {
-  position: absolute;
-  padding: 5px;
-  font-size: 14px;
-  width: 100%;
-  text-align: center;
-  border-radius: 3px;
-  left: 0;
-  top: calc(100% + 5px);
-  z-index: 999;
-  color: #2e7d32;
-  background: rgba(46, 125, 50, 0.1);
-}

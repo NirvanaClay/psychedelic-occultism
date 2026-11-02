@@ -20,6 +20,75 @@ const validateEntity = async (entity) => {
   return await Model.exists({ _id: entity.refId });
 };
 
+router.get('/common/:refModel/:refId', async (req, res) => {
+  try {
+    const { refModel, refId } = req.params;
+
+    if (!entityTypes[refModel] || !mongoose.isValidObjectId(refId)) {
+      return res.status(400).json({ error: 'Invalid entity' });
+    }
+
+    const associations = await Association.find({
+      $or: [
+        { 'entityA.refModel': refModel, 'entityA.refId': refId },
+        { 'entityB.refModel': refModel, 'entityB.refId': refId },
+      ],
+    }).lean();
+
+    const grouped = new Map();
+
+    for (const association of associations) {
+      const isEntityA =
+        association.entityA.refModel === refModel &&
+        String(association.entityA.refId) === String(refId);
+
+      const entity = isEntityA
+        ? association.entityB
+        : association.entityA;
+
+      const key = `${entity.refModel}:${entity.refId}`;
+
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          refModel: entity.refModel,
+          refId: entity.refId,
+          users: new Set(),
+        });
+      }
+
+      grouped.get(key).users.add(String(association.createdBy));
+    }
+
+    const commonAssociations = [];
+
+    for (const item of grouped.values()) {
+      const config = entityTypes[item.refModel];
+      if (!config) continue;
+
+      const document = await config.model
+        .findById(item.refId)
+        .select(config.displayField)
+        .lean();
+
+      if (!document) continue;
+
+      commonAssociations.push({
+        refModel: item.refModel,
+        refId: item.refId,
+        name: document[config.displayField],
+        count: item.users.size,
+      });
+    }
+
+    commonAssociations.sort((a, b) => b.count - a.count);
+
+    res.json({ associations: commonAssociations });
+  } catch (error) {
+    console.error('Error fetching common associations:', error);
+    res.status(500).json({ error: 'Failed to fetch common associations' });
+  }
+});
+
 // Get the logged-in user's associations for a specific entity
 router.get('/:refModel/:refId', protect, async (req, res) => {
   try {

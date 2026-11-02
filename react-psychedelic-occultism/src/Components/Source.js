@@ -4,6 +4,7 @@ import { useParams, Link } from 'react-router-dom';
 import AddToWebButton from './AddToWebButton';
 import QuoteSlider from './QuoteSlider';
 import Associations from './Associations';
+import AddQuote from './AddQuote';
 
 import '../Styles/source.scss';
 
@@ -52,6 +53,10 @@ const Source = () => {
     fetchSourceDetails();
   }, [sourceId]);
 
+  const handleQuoteAdded = (newQuote) => {
+    setQuotes((previousQuotes) => [...previousQuotes, newQuote]);
+  };
+
   if (loading) {
     return <div>Loading...</div>;
   }
@@ -87,10 +92,16 @@ const Source = () => {
         />
       )}
 
-      <p>{source.description}</p>
+      <p className="source-description">{source.description}</p>
 
       <h2>Quotes</h2>
-      <QuoteSlider quotes={quotes} />
+
+      <QuoteSlider quotes={quotes} showSource={false} />
+
+      <AddQuote
+        sourceId={sourceId}
+        onQuoteAdded={handleQuoteAdded}
+      />
 
       <AddToWebButton refModel='Source' refId={source._id} />
       <Associations

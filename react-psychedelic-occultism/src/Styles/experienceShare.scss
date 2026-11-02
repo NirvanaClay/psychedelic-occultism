@@ -13,6 +13,13 @@
     color: #343a40;
   }
 
+  .form-error {
+    margin: 0 0 1rem;
+    color: #b00020;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
   form {
     width: 100%;
     max-width: 600px;

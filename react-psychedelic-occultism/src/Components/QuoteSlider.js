@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useParams } from 'react-router-dom';
-import '../Styles/quoteslider.css';
+import '../Styles/quoteslider.scss';
 
 import { fetchWebs, updateWeb } from '../api/webs.js';
 
 import AddToWebButton from './AddToWebButton';
 
-const QuoteSlider = ({ quotes = [] }) => {
+const QuoteSlider = ({ quotes = [], showSource = true }) => {
   const [currentQuote, setCurrentQuote] = useState(null);
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [fadeState, setFadeState] = useState('');
@@ -15,14 +15,6 @@ const QuoteSlider = ({ quotes = [] }) => {
   const [showDropdown, setShowDropdown] = useState(false);
 
   const hasMounted = useRef(false);
-
-  // useEffect(() => {
-  //   fetchWebs()
-  //     .then(setWebs)
-  //     .catch((error) => {
-  //       console.error('Error fetching webs:', error);
-  //     });
-  // }, []);
 
   useEffect(() => {
     if (quotes.length === 0) {
@@ -113,19 +105,24 @@ const QuoteSlider = ({ quotes = [] }) => {
     return () => clearTimeout(timeoutId);
   }, [quoteIndex, quotes]);
 
+
   return (
     <div className="quote-container">
       {currentQuote ? (
         <>
           <div className="quote">
-            <p className={fadeState}>{currentQuote.text}</p>
+            <p className={`quote-text ${fadeState}`}>{currentQuote.text}</p>
 
             {currentQuote.person?.name && (
               <p>{currentQuote.person.name}</p>
             )}
 
-            {currentQuote.source?.title && (
+            {showSource && currentQuote.source?.title && (
               <p>{currentQuote.source.title}</p>
+            )}
+
+            {currentQuote.reference && (
+              <p>{currentQuote.reference}</p>
             )}
           </div>
 
@@ -138,40 +135,6 @@ const QuoteSlider = ({ quotes = [] }) => {
             >
               <img src="/images/Web.png" alt="" />
             </AddToWebButton>
-            {/* <div className="dropdown-container">
-              <button
-                type="button"
-                className="dropdown-trigger"
-                onClick={() => setShowDropdown((previous) => !previous)}
-                aria-label="Add quote to web"
-                title="Add quote to web"
-              >
-                <img src="/images/Web.png" alt="" />
-              </button>
-
-              {showDropdown && (
-                <div className="dropdown-menu">
-                  <p>Select a web:</p>
-
-                  {webs.length > 0 ? (
-                    <ul>
-                      {webs.map((web) => (
-                        <li key={web._id}>
-                          <button
-                            type="button"
-                            onClick={() => handleAddToWeb(web._id)}
-                          >
-                            {web.title}
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p>No webs available.</p>
-                  )}
-                </div>
-              )}
-            </div> */}
 
             <button
               type="button"
@@ -190,6 +153,6 @@ const QuoteSlider = ({ quotes = [] }) => {
       )}
     </div>
   );
-};
+}
 
 export default QuoteSlider;

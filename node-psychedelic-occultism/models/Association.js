@@ -30,6 +30,20 @@ const AssociationSchema = new Schema({
   },
 }, { timestamps: true });
 
+// Normalize entity order to prevent reverse duplicates
+AssociationSchema.pre('validate', function () {
+  if (!this.entityA || !this.entityB) return;
+
+  const keyA = `${this.entityA.refModel}:${this.entityA.refId}`;
+  const keyB = `${this.entityB.refModel}:${this.entityB.refId}`;
+
+  if (keyA > keyB) {
+    const temp = this.entityA.toObject();
+    this.entityA = this.entityB.toObject();
+    this.entityB = temp;
+  }
+});
+
 // Prevent duplicate relationships for the same user
 AssociationSchema.index(
   {

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 
@@ -11,7 +11,13 @@ const RegisterForm = ({ setUser }) => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const navigate = useNavigate(); // Initialize navigation
+
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const redirectTo = location.state?.from
+    ? `${location.state.from.pathname}${location.state.from.search || ''}${location.state.from.hash || ''}`
+    : '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,12 +28,7 @@ const RegisterForm = ({ setUser }) => {
       const decodedUser = jwtDecode(token);
       setUser(decodedUser);
       setErrorMessage('');
-      navigate('/');
-      // console.log("In handleSubmit, res.data.token is:", res.data.token)
-      // localStorage.setItem('token', res.data.token);
-      // setIsLoggedIn(true)
-      // setErrorMessage('');  // Clear any previous errors on successful registration
-      // navigate('/'); // Redirect to home after successful registration
+      navigate(redirectTo, { replace: true });
     } catch (error) {
       setErrorMessage(error.response?.data?.message || 'Registration failed');
     }

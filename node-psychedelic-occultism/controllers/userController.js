@@ -73,6 +73,28 @@ router.post('/login', async (req, res) => {
   res.json({ token });
 });
 
+// Get a public user profile
+router.get('/user/:id', async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id)
+      .select('username');
+
+    if (!user) {
+      return res.status(404).json({
+        message: 'User not found',
+      });
+    }
+
+    res.json(user);
+  } catch (err) {
+    console.error('Error fetching user:', err);
+
+    res.status(400).json({
+      message: 'Invalid user ID',
+    });
+  }
+});
+
 // Protected route example
 router.get('/me', protect, async (req, res) => {
     try {

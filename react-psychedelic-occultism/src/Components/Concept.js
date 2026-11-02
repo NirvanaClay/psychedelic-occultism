@@ -1,12 +1,13 @@
-
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 import Associations from './Associations';
+import Definitions from './Definitions';
+import Interpretations from './Interpretations';
 
 import '../Styles/concept.scss';
 
-const Concept = () => {
+const Concept = ({ user }) => {
   const { slug } = useParams();
 
   const [concept, setConcept] = useState(null);
@@ -55,8 +56,10 @@ const Concept = () => {
   if (!concept) return <div>Concept not found.</div>;
 
   return (
-    <div className="concept">
+    <main className="concept">
       <header className="concept__header">
+        <span className="concept__eyebrow">Explore / Concept</span>
+
         <h1>{concept.name}</h1>
 
         {concept.summary && (
@@ -66,12 +69,28 @@ const Concept = () => {
         )}
       </header>
 
-      <Associations
-        refModel="Concept"
-        refId={concept._id}
-      />
-    </div>
+      <div className="concept__content">
+        <section className="concept__section">
+          <Definitions conceptId={concept._id} user={user} />
+        </section>
+
+        <section className="concept__section">
+          <Interpretations
+            refModel="Concept"
+            refId={concept._id}
+            user={user}
+          />
+        </section>
+
+        <section className="concept__section">
+          <Associations
+            refModel="Concept"
+            refId={concept._id}
+          />
+        </section>
+      </div>
+    </main>
   );
-};
+}
 
 export default Concept;

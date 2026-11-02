@@ -43,10 +43,10 @@ const SourceSchema = new Schema({
   //   type: mongoose.Schema.Types.ObjectId,
   //   ref: 'Quote',
   // }],
-  spiritualities: [{
-    type: mongoose.Schema.Types.ObjectId,
-    ref: 'Spirituality',    
-  }],
+  // spiritualities: [{
+  //   type: mongoose.Schema.Types.ObjectId,
+  //   ref: 'Spirituality',    
+  // }],
 
   publicationDate: Date,
   

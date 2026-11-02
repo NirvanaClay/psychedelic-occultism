@@ -1,8 +1,7 @@
-
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import '../Styles/entityList.scss';
+import '../Styles/concepts.scss';
 
 const Concepts = () => {
   const [concepts, setConcepts] = useState([]);

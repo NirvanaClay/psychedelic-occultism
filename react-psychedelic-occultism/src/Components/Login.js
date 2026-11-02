@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
 import { jwtDecode } from 'jwt-decode';
 
@@ -13,8 +13,12 @@ const LoginForm = ({ setIsLoggedIn, user, setUser }) => {
   const [showPassword, setShowPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
-  const navigate = useNavigate()
-  // const { setUser, getUserFromToken } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const redirectTo = location.state?.from
+    ? `${location.state.from.pathname}${location.state.from.search || ''}${location.state.from.hash || ''}`
+    : '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,7 +31,7 @@ const LoginForm = ({ setIsLoggedIn, user, setUser }) => {
       setUser(decodedUser);
       // setIsLoggedIn(true);
       setErrorMessage(''); // Clear any previous errors
-      navigate('/');
+      navigate(redirectTo, { replace: true });
     } catch (error) {
       setErrorMessage(error.response?.data?.message || 'Login failed. Please try again.');
     }

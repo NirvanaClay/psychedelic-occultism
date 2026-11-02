@@ -20,12 +20,27 @@ const entityTypes = {
     label: 'People',
   },
 
+  Experience: {
+    model: require('../models/Experience'),
+    searchField: 'title',
+    displayField: 'title',
+    label: 'Experiences',
+  },
+
   Spirituality: {
     model: require('../models/Spirituality'),
     searchField: 'name',
     displayField: 'name',
     label: 'Spiritualities',
   },
+  
+  Writing: {
+    model: require('../models/Writing'),
+    searchField: 'title',
+    displayField: 'title',
+    label: 'Writings',
+  },
+
 };
 
 module.exports = entityTypes;

@@ -5,7 +5,8 @@ const seedSpiritualities = require('./seeders/seedSpiritualities');
 const seedPeople = require('./seeders/seedPeople')
 const seedSources = require('./seeders/seedSources')
 const seedQuotes = require('./seeders/seedQuotes');
-const resolveRelationships = require('./seeders/resolveRelationships')
+const seedConcepts = require('./seeders/seedConcepts');
+const seedUsers = require('./seeders/seedUsers');
 
 const resetAndSeedDatabase = async () => {
   try {
@@ -19,10 +20,12 @@ const resetAndSeedDatabase = async () => {
     console.log('Web indexes synced.');
 
     // Run seeders
+    await seedUsers();
     await seedSpiritualities();
     await seedPeople();
     await seedSources();
     await seedQuotes();
+    await seedConcepts();
 
     console.log('Database seeded successfully.');
     process.exit();

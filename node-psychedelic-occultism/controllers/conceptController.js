@@ -26,7 +26,6 @@ router.get('/:slug', async (req, res) => {
     slug: req.params.slug,
   })
     .populate('createdBy', 'username')
-    .populate('ideaExplorations', 'title');
 
     if (!concept) {
       return res.status(404).json({
@@ -62,20 +61,13 @@ router.post('/', protect, async (req, res) => {
     const savedConcept = await newConcept.save();
 
     res.status(201).json(savedConcept);
-    } catch (error) {
-      console.error('Error creating concept:', error);
+    }catch (error) {
+    console.error('Error creating concept:', error);
 
-      res.status(400).json({
-        error: error.message,
-      });
-}
-  // } catch (error) {
-  //   console.error('Error creating concept:', error);
-
-  //   res.status(400).json({
-  //     error: 'Failed to create concept',
-  //   });
-  // }
+    res.status(400).json({
+      error: error.message,
+    });
+  }
 });
 
 

@@ -108,6 +108,17 @@
     }
   }
 
+  h3 {
+    margin: 24px 0 12px;
+    font-size: 1.15rem;
+  }
+
+  &__type {
+    display: block;
+    font-size: 0.85rem;
+    opacity: 0.7;
+  }
+
   &__empty {
     color: #777;
     font-style: italic;

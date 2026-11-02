@@ -15,6 +15,24 @@ router.get('/all', async (req, res) => {
   }
 });
 
+// Get a specific source by ID
+router.get('/:id', async (req, res) => {
+  try {
+    const source = await Source.findById(req.params.id)
+    .populate('people')
+    // .populate('spiritualities');
+
+    if (!source) {
+      return res.status(404).json({ error: 'Source not found' });
+    }
+
+    res.json(source);
+  } catch (error) {
+    console.error('Error fetching source:', error);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // Get quotes belonging to a source
 router.get('/:id/quotes', async (req, res) => {
   try {
@@ -37,41 +55,47 @@ router.get('/:id/quotes', async (req, res) => {
   }
 });
 
-// router.get('/:id/quotes', async (req, res) => {
-//   try {
-//     const source = await Source.findById(req.params.id);
 
-//     if (!source) {
-//       return res.status(404).json({ error: 'Source not found' });
-//     }
 
-//     const quotes = await Quote.find({ source: source._id })
-//       .populate('person', 'name slug');
-
-//     res.json(quotes);
-//   } catch (error) {
-//     console.error('Error fetching source quotes:', error);
-//     res.status(500).json({ error: 'Server error' });
-//   }
-// });
-
-// Get a specific source by ID
-router.get('/:id', async (req, res) => {
+router.post('/:id/quotes', async (req, res) => {
   try {
-    const source = await Source.findById(req.params.id)
-    .populate('people')
-    .populate('spiritualities');
+    const { text, reference } = req.body;
 
-    if (!source) {
-      return res.status(404).json({ error: 'Source not found' });
+    if (!text || !text.trim()) {
+      return res.status(400).json({
+        error: 'Quote text is required',
+      });
     }
 
-    res.json(source);
+    const source = await Source.findById(req.params.id);
+
+    if (!source) {
+      return res.status(404).json({
+        error: 'Source not found',
+      });
+    }
+
+    const quote = await Quote.create({
+      text: text.trim(),
+      source: source._id,
+      ...(source.people?.length && { person: source.people[0] }),
+      ...(reference && { reference }),
+    });
+
+    const populatedQuote = await Quote.findById(quote._id)
+      .populate('person', 'name slug')
+      .populate('source', 'title slug');
+
+    res.status(201).json(populatedQuote);
   } catch (error) {
-    console.error('Error fetching source:', error);
-    res.status(500).json({ error: 'Server error' });
+    console.error('Error creating quote:', error);
+    res.status(500).json({
+      error: 'Failed to create quote',
+    });
   }
 });
+
+
 
 // Add a new source
 router.post('/', async (req, res) => {

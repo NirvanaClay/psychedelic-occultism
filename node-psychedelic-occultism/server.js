@@ -28,6 +28,10 @@ const quoteRoutes = require('./controllers/quoteController')
 const associationRoutes = require('./controllers/associationController')
 const conceptRoutes = require('./controllers/conceptController');
 const entitySearchRoutes = require('./controllers/entitySearchController');
+const writingRoutes = require('./controllers/writingController');
+const definitionController = require('./controllers/definitionController');
+const selectionController = require('./controllers/selectionController');
+const interpretationController = require('./controllers/interpretationController');
 
 // // Use routes
 
@@ -36,7 +40,6 @@ app.use('/api/auth', authRoutes)
 app.use('/api/tree', treeRoutes);
 
 app.use('/api/spirituality', spiritualityRoutes);
-// app.use('/api/auth', userRoutes);
 
 app.use('/api/techniques', techniqueRoutes)
 
@@ -54,7 +57,15 @@ app.use('/api/associations', associationRoutes)
 
 app.use('/api/concepts', conceptRoutes);
 
+app.use('/api/writings', writingRoutes);
+
+app.use('/api/definitions', definitionController);
+
+app.use('/api/selections', selectionController);
+
 app.use('/api/entity-search', entitySearchRoutes);
+
+app.use('/api/interpretations', interpretationController);
 
 
 // Root route

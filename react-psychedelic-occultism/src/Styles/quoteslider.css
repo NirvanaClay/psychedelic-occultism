@@ -30,8 +30,10 @@
   color: #333;
 }
 
-.quote-container .quote p {
-  opacity: 1;
+.quote-container .quote .quote-text {
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: justify;
 }
 
 .quote-container .quote .fade {
@@ -56,15 +58,33 @@
   -webkit-box-align: center;
       -ms-flex-align: center;
           align-items: center;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
 }
 
-.quote-container .quote-icons .dropdown-container {
+.quote-container .quote-icons .add-to-web-container {
   position: relative;
-  display: inline-block;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  -webkit-box-flex: 0;
+      -ms-flex: 0 0 auto;
+          flex: 0 0 auto;
 }
 
-.quote-container .quote-icons .dropdown-trigger,
-.quote-container .quote-icons .refresh-button {
+.quote-container .quote-icons .add-to-web-container .add-to-web-button {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  width: 30px;
+  height: 30px;
   padding: 0;
   margin: 0;
   border: none;
@@ -72,22 +92,36 @@
   cursor: pointer;
 }
 
-.quote-container .quote-icons .dropdown-trigger {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-      -ms-flex-align: center;
-          align-items: center;
-  -webkit-box-pack: center;
-      -ms-flex-pack: center;
-          justify-content: center;
+.quote-container .quote-icons .add-to-web-container .add-to-web-button:hover {
+  background: transparent;
 }
 
-.quote-container .quote-icons .dropdown-trigger img {
+.quote-container .quote-icons .add-to-web-container .add-to-web-button img {
+  display: block;
   width: 30px;
   height: 30px;
-  display: block;
+  margin: 0;
+}
+
+.quote-container .quote-icons .add-to-web-container .success-message {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  -webkit-transform: translateX(calc(-50% + 35px));
+          transform: translateX(calc(-50% + 35px));
+  width: 220px;
+  margin-top: 8px;
+  z-index: 10;
+}
+
+.quote-container .quote-icons .add-to-web-container .dropdown-menu {
+  position: absolute;
+  bottom: 35px;
+  left: 50%;
+  -webkit-transform: translateX(-50%);
+          transform: translateX(-50%);
+  z-index: 1000;
+  min-width: 160px;
 }
 
 .quote-container .quote-icons .refresh-button {
@@ -100,6 +134,16 @@
   -webkit-box-pack: center;
       -ms-flex-pack: center;
           justify-content: center;
+  -webkit-box-flex: 0;
+      -ms-flex: 0 0 auto;
+          flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
 }
 
 .quote-container .quote-icons .refresh-icon {
@@ -112,54 +156,5 @@
 
 .quote-container .quote-icons .refresh-icon:hover {
   color: #000;
-}
-
-.quote-container .quote-icons .dropdown-menu {
-  position: absolute;
-  bottom: 35px;
-  left: 50%;
-  -webkit-transform: translateX(-50%);
-          transform: translateX(-50%);
-  background: white;
-  border: 1px solid #ddd;
-  padding: 10px;
-  -webkit-box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-          box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
-  min-width: 160px;
-  border-radius: 5px;
-  font-size: 14px;
-  color: black;
-}
-
-.quote-container .quote-icons .dropdown-menu p {
-  font-weight: bold;
-  margin: 0;
-  padding-bottom: 5px;
-  text-align: center;
-}
-
-.quote-container .quote-icons .dropdown-menu ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.quote-container .quote-icons .dropdown-menu li {
-  padding: 0;
-}
-
-.quote-container .quote-icons .dropdown-menu li button {
-  width: 100%;
-  padding: 8px 10px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-  border-radius: 3px;
-}
-
-.quote-container .quote-icons .dropdown-menu li button:hover {
-  background: #f0f0f0;
 }
 /*# sourceMappingURL=quoteslider.css.map */

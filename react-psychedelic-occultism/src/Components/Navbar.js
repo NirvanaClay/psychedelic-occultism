@@ -41,13 +41,8 @@ const NavBar = ({ isLoggedIn, setIsLoggedIn, user, setUser }) => {
               <li><Link to="/concepts">Concepts</Link></li>
               <li><Link to="/techniques">Techniques</Link></li>
               <li><Link to="/experiences">Experiences</Link></li>
+              <li><Link to="/writings">Writings</Link></li>
               <li><Link to="/webs">Webs</Link></li>
-              {/* <li><Link to="/quotes">Quotes</Link></li>
-              <li><Link to="/people">People</Link></li>
-              <li><Link to="/idea-explorations">Idea Explorations</Link></li>
-              <li><Link to="/spiritual-systems">Spiritual Systems</Link></li>
-              <li><Link to="/techniques">Techniques</Link></li>
-              <li><Link to="/personal-experiences">Personal Experiences</Link></li> */}
             </ul>
           )}
         </li>
@@ -73,14 +68,22 @@ const NavBar = ({ isLoggedIn, setIsLoggedIn, user, setUser }) => {
         onMouseLeave={() => setIsMySpaceOpen(false)}
       >
         <span className="dropdown-title">My Space ▼</span>
-        {isMySpaceOpen && (
-          <ul className="dropdown-menu">
-            <li><Link to="/my-space/webs">My Webs</Link></li>
-            <li><Link to="/my-space/saved">Saved Items</Link></li>
-            <li><Link to="/my-space/drafts">Drafts</Link></li>
-            <li><Link to="/my-space/contributions">Contributions</Link></li>
-          </ul>
-        )}
+          {isMySpaceOpen && (
+            <ul className="dropdown-menu">
+              <li>
+                <Link
+                  to={`/users/${user._id}`}
+                  onClick={() => setIsMySpaceOpen(false)}
+                >
+                  My Profile
+                </Link>
+              </li>
+              <li><Link to="/my-space/webs">My Webs</Link></li>
+              <li><Link to="/my-space/saved">Saved Items</Link></li>
+              <li><Link to="/my-space/drafts">Drafts</Link></li>
+              <li><Link to="/my-space/contributions">Contributions</Link></li>
+            </ul>
+          )}
       </li>
         )}
         <div className="navbar-search">
@@ -108,10 +111,4 @@ const NavBar = ({ isLoggedIn, setIsLoggedIn, user, setUser }) => {
 };
 
 export default NavBar;
-
-
-        {/* <li><Link to="/">Home</Link></li>
-        <li><Link to="/tree">Tree</Link></li>
-        <li><Link to="/psychedelics">Psychedelics</Link></li>
-        <li><Link to="/spirituality">Spirituality</Link></li>  */}
 
