@@ -1,0 +1,1 @@
+& "$HOME\Downloads\mongodb-database-tools-windows-x86_64-100.20.0\mongodb-database-tools-windows-x86_64-100.20.0\bin\mongodump.exe" --uri="mongodb://127.0.0.1:27017/psychedelic-occultism" --archive="$HOME\psychedelic-occultism-$(Get-Date -Format 'yyyy-MM-dd-HHmmss').archive" --gzip

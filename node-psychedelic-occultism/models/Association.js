@@ -28,6 +28,14 @@ const AssociationSchema = new Schema({
     ref: 'User',
     required: true,
   },
+
+  // Identifies the author-owned entity for which
+  // this association is part of its intended context.
+  // Null means an ordinary personal association.
+  inherentTo: {
+    type: entitySchema,
+    default: null,
+  },
 }, { timestamps: true });
 
 // Normalize entity order to prevent reverse duplicates

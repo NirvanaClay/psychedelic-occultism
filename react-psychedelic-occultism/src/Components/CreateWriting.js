@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import '../Styles/createWriting.scss';
@@ -18,6 +17,10 @@ const CreateWriting = () => {
 
     try {
       const token = localStorage.getItem('token');
+      if (!token) {
+        setError('You must be logged in to create a writing.');
+        return;
+      }
 
       const response = await fetch(
         'http://localhost:3001/api/writings',
@@ -37,7 +40,11 @@ const CreateWriting = () => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to create writing');
+        if (response.status === 401) {
+          throw new Error('Your session has expired. Please log in again.');
+        }
+
+        throw new Error(data.error || 'Failed to create writing.');
       }
 
       navigate(`/writings/${data._id}`);
@@ -59,14 +66,13 @@ const CreateWriting = () => {
 
       <form onSubmit={handleSubmit}>
         <div className="form-field">
-          <label htmlFor="writing-title">Title</label>
+          <label htmlFor="writing-title">Title (optional)</label>
           <input
             id="writing-title"
             type="text"
             placeholder="Give your writing a title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            required
           />
         </div>
 

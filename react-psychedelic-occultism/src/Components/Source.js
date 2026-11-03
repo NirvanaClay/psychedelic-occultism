@@ -5,6 +5,7 @@ import AddToWebButton from './AddToWebButton';
 import QuoteSlider from './QuoteSlider';
 import Associations from './Associations';
 import AddQuote from './AddQuote';
+import QuoteList from './QuoteList';
 
 import '../Styles/source.scss';
 
@@ -97,6 +98,7 @@ const Source = () => {
       <h2>Quotes</h2>
 
       <QuoteSlider quotes={quotes} showSource={false} />
+      <QuoteList quotes={quotes} showSource={false} />
 
       <AddQuote
         sourceId={sourceId}

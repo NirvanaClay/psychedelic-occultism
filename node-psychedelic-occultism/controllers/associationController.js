@@ -20,6 +20,26 @@ const validateEntity = async (entity) => {
   return await Model.exists({ _id: entity.refId });
 };
 
+
+const canDefineInherentAssociation = async (entity, userId) => {
+  const config = entityTypes[entity.refModel];
+
+  if (!config?.inherentAssociations) {
+    return false;
+  }
+
+  const document = await config.model
+    .findById(entity.refId)
+    .select('createdBy')
+    .lean();
+
+  return (
+    document?.createdBy &&
+    String(document.createdBy) === String(userId)
+  );
+};
+
+
 router.get('/common/:refModel/:refId', async (req, res) => {
   try {
     const { refModel, refId } = req.params;
@@ -53,10 +73,20 @@ router.get('/common/:refModel/:refId', async (req, res) => {
           refModel: entity.refModel,
           refId: entity.refId,
           users: new Set(),
+          inherent: false,
         });
       }
 
       grouped.get(key).users.add(String(association.createdBy));
+      const inherentTo = association.inherentTo;
+
+      if (
+        inherentTo &&
+        inherentTo.refModel === refModel &&
+        String(inherentTo.refId) === String(refId)
+      ) {
+        grouped.get(key).inherent = true;
+      }
     }
 
     const commonAssociations = [];
@@ -75,8 +105,14 @@ router.get('/common/:refModel/:refId', async (req, res) => {
       commonAssociations.push({
         refModel: item.refModel,
         refId: item.refId,
-        name: document[config.displayField],
+        name: String(
+          document[config.displayField] ||
+          document[config.fallbackDisplayField] ||
+          'Untitled'
+        ).slice(0, 150),
+        slug: document.slug || '',
         count: item.users.size,
+        inherent: item.inherent,
       });
     }
 
@@ -117,33 +153,42 @@ router.get('/:refModel/:refId', protect, async (req, res) => {
     // Retrieve the corresponding entity information
     const populatedAssociations = await Promise.all(
       associations.map(async (association) => {
-        const populateEntity = async (entity) => {
-          // const Model = mongoose.model(entity.refModel);
-          const config = entityTypes[entity.refModel];
 
-          if (!config) {
-            return {
-              ...entity,
-              name: '',
-              slug: '',
-              image: '',
-            };
-          }
+    const populateEntity = async (entity) => {
+      const config = entityTypes[entity.refModel];
 
-          const Model = config.model;
-
-          const document = await Model.findById(entity.refId)
-            .select('name title slug image')
-            .lean();
-
-          return {
-            refModel: entity.refModel,
-            refId: entity.refId,
-            name: document?.[config.displayField] || '',
-            slug: document?.slug || '',
-            image: document?.image || '',
-          };
+      if (!config) {
+        return {
+          ...entity,
+          name: '',
+          slug: '',
+          image: '',
         };
+      }
+
+      const Model = config.model;
+
+      const document = await Model.findById(entity.refId)
+        .select([
+          config.displayField,
+          config.fallbackDisplayField,
+          'slug',
+          'image',
+        ].filter(Boolean).join(' '))
+        .lean();
+
+      return {
+        refModel: entity.refModel,
+        refId: entity.refId,
+        name: String(
+          document?.[config.displayField] ||
+          document?.[config.fallbackDisplayField] ||
+          'Untitled'
+        ).slice(0, 150),
+        slug: document?.slug || '',
+        image: document?.image || '',
+      };
+    };
 
         return {
           ...association,
@@ -163,9 +208,10 @@ router.get('/:refModel/:refId', protect, async (req, res) => {
   }
 });
 
+
 router.post('/', protect, async (req, res) => {
   try {
-    const { subject, association } = req.body;
+    const { subject, association, inherentTo = null } = req.body;
 
     const [validSubject, validAssociation] = await Promise.all([
       validateEntity(subject),
@@ -177,21 +223,47 @@ router.post('/', protect, async (req, res) => {
         error: 'Invalid or nonexistent entity',
       });
     }
-    // Prevent self-associations
-    if (
-      subject.refModel === association.refModel &&
-      subject.refId.toString() === association.refId.toString()
-    ) {
+
+    const sameEntity = (a, b) =>
+      a.refModel === b.refModel &&
+      String(a.refId) === String(b.refId);
+
+    if (sameEntity(subject, association)) {
       return res.status(400).json({
         error: 'An entity cannot be associated with itself',
       });
     }
 
-    // Generate consistent identifiers for ordering
-    const subjectKey = `${subject.refModel}:${subject.refId.toString()}`;
-    const associationKey = `${association.refModel}:${association.refId.toString()}`;
+    if (inherentTo !== null) {
+      if (
+        !inherentTo ||
+        !mongoose.isValidObjectId(inherentTo.refId) ||
+        !entityTypes[inherentTo.refModel] ||
+        (
+          !sameEntity(inherentTo, subject) &&
+          !sameEntity(inherentTo, association)
+        )
+      ) {
+        return res.status(400).json({
+          error: 'Invalid inherent association target',
+        });
+      }
 
-    // Always store entities in the same order
+      const authorized = await canDefineInherentAssociation(
+        inherentTo,
+        req.user.userId
+      );
+
+      if (!authorized) {
+        return res.status(403).json({
+          error: 'You cannot define inherent associations for this entity',
+        });
+      }
+    }
+
+    const subjectKey = `${subject.refModel}:${subject.refId}`;
+    const associationKey = `${association.refModel}:${association.refId}`;
+
     const [entityA, entityB] =
       subjectKey < associationKey
         ? [subject, association]
@@ -206,6 +278,19 @@ router.post('/', protect, async (req, res) => {
     });
 
     if (existingAssociation) {
+      if (inherentTo !== null) {
+        if (existingAssociation.inherentTo) {
+          return res.status(409).json({
+            error: 'This association is already defined as inherent',
+          });
+        }
+
+        existingAssociation.inherentTo = inherentTo;
+        await existingAssociation.save();
+
+        return res.json(existingAssociation);
+      }
+
       return res.status(400).json({
         error: 'This association already exists',
       });
@@ -215,6 +300,7 @@ router.post('/', protect, async (req, res) => {
       entityA,
       entityB,
       createdBy: req.user.userId,
+      inherentTo,
     });
 
     res.status(201).json(newAssociation);
@@ -223,7 +309,7 @@ router.post('/', protect, async (req, res) => {
     console.error('Error adding association:', error);
 
     if (error.code === 11000) {
-      return res.status(400).json({
+      return res.status(409).json({
         error: 'This association already exists',
       });
     }
@@ -233,6 +319,7 @@ router.post('/', protect, async (req, res) => {
     });
   }
 });
+
 
 // Remove an association from either direction
 router.delete('/:refModel/:refId', protect, async (req, res) => {

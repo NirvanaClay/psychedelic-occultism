@@ -1,9 +1,9 @@
-
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import Associations from './Associations';
 import '../Styles/writing.scss';
 
-const Writing = () => {
+const Writing = ({ user }) => {
   const { id } = useParams();
 
   const [writing, setWriting] = useState(null);
@@ -53,7 +53,7 @@ const Writing = () => {
       </Link>
 
       <header className="writing-header">
-        <h1>{writing.title}</h1>
+        {writing.title && <h1>{writing.title}</h1>}
 
         <div className="writing-meta">
           <span>
@@ -69,6 +69,14 @@ const Writing = () => {
       <div className="writing-content">
         {writing.content}
       </div>
+      <Associations
+        refModel="Writing"
+        refId={writing._id}
+        isOwner={
+          !!user &&
+          String(user._id) === String(writing.createdBy?._id)
+        }
+      />
     </article>
   );
 };

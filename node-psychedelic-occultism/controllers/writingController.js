@@ -42,14 +42,14 @@ router.post('/', protect, async (req, res) => {
   try {
     const { title, content } = req.body;
 
-    if (!title?.trim() || !content?.trim()) {
+    if (typeof content !== 'string' || !content.trim()) {
       return res.status(400).json({
-        error: 'Title and content are required',
+        error: 'Content is required',
       });
     }
 
     const writing = new Writing({
-      title: title.trim(),
+      title: typeof title === 'string' ? title.trim() : '',
       content: content.trim(),
       createdBy: req.user.userId,
     });
@@ -62,6 +62,7 @@ router.post('/', protect, async (req, res) => {
     res.status(400).json({ error: error.message });
   }
 });
+
 
 // Update a writing
 router.put('/:id', protect, async (req, res) => {

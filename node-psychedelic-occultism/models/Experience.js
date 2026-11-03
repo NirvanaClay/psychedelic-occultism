@@ -3,7 +3,7 @@ const Schema = mongoose.Schema;
 
 const ExperienceSchema = new Schema(
   {
-    user: {
+    createdBy: {
       type: Schema.Types.ObjectId,
       ref: 'User',
       required: true,
@@ -63,8 +63,7 @@ const ExperienceSchema = new Schema(
       type: Schema.Types.ObjectId,
       ref: 'User',
     }],
-  },
-  { timestamps: true }
+  }, { timestamps: true }
 );
 
 module.exports = mongoose.model('Experience', ExperienceSchema);

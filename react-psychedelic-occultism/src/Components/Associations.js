@@ -6,13 +6,14 @@ import '../Styles/associations.scss';
 
 const API_URL = 'http://localhost:3001/api';
 
-const Associations = ({ refModel, refId }) => {
+const Associations = ({ refModel, refId, isOwner = false }) => {
   const [associations, setAssociations] = useState([]);
   const [commonAssociations, setCommonAssociations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [showSearch, setShowSearch] = useState(false);
+  const [associationMode, setAssociationMode] = useState('personal');
 
   const getHeaders = () => ({
     'Content-Type': 'application/json',
@@ -100,44 +101,49 @@ const Associations = ({ refModel, refId }) => {
       );
     });
 
-  const handleAdd = async (entity) => {
-    if (saving) return;
 
-    if (!localStorage.getItem('token')) {
-      setError('Please log in or create an account to add associations.');
-      return;
+const handleAdd = async (entity, mode = associationMode) => {
+  if (saving) return;
+
+  if (!localStorage.getItem('token')) {
+    setError('Please log in or create an account to add associations.');
+    return;
+  }
+
+  setSaving(true);
+  setError('');
+
+  try {
+    const response = await fetch(`${API_URL}/associations`, {
+      method: 'POST',
+      headers: getHeaders(),
+      body: JSON.stringify({
+        subject: { refModel, refId },
+        association: {
+          refModel: entity.refModel,
+          refId: entity.refId,
+        },
+        ...(mode === 'inherent' && isOwner
+          ? { inherentTo: { refModel, refId } }
+          : {}),
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Failed to add association');
     }
 
-    setSaving(true);
-    setError('');
+    await fetchAssociations();
+    setShowSearch(false);
+  } catch (err) {
+    setError(err.message);
+  } finally {
+    setSaving(false);
+  }
+};
 
-    try {
-      const response = await fetch(`${API_URL}/associations`, {
-        method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify({
-          subject: { refModel, refId },
-          association: {
-            refModel: entity.refModel,
-            refId: entity.refId,
-          },
-        }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to add association');
-      }
-
-      await fetchAssociations();
-      setShowSearch(false);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const handleRemove = async (entity) => {
     if (saving) return;
@@ -210,13 +216,41 @@ const Associations = ({ refModel, refId }) => {
 
       {showSearch && (
         <div className="associations__search">
+          {isOwner && (
+            <div className="associations__mode">
+              <label>
+                <input
+                  type="radio"
+                  name="associationMode"
+                  value="personal"
+                  checked={associationMode === 'personal'}
+                  onChange={() => setAssociationMode('personal')}
+                />
+                Personal association
+              </label>
+
+              <label>
+                <input
+                  type="radio"
+                  name="associationMode"
+                  value="inherent"
+                  checked={associationMode === 'inherent'}
+                  onChange={() => setAssociationMode('inherent')}
+                />
+                Inherent to this content
+              </label>
+            </div>
+          )}
+
           <EntitySearch
             onSelect={handleAdd}
             excludeEntity={{ refModel, refId }}
           />
+
           {saving && <p>Saving association...</p>}
         </div>
       )}
+
 
       {error && (
         <p className="associations__error" role="alert">
@@ -227,7 +261,41 @@ const Associations = ({ refModel, refId }) => {
       {loading ? (
         <p>Loading associations...</p>
       ) : (
-        <>
+        <>        
+          <h3>Author's Associations</h3>
+
+          {commonAssociations.filter((entity) => entity.inherent).length === 0 ? (
+            <p className="associations__empty">
+              No author-defined associations yet.
+            </p>
+          ) : (
+            <ul className="associations__list">
+              {commonAssociations
+                .filter((entity) => entity.inherent)
+                .map((entity) => (
+                  <li
+                    key={`${entity.refModel}:${entity.refId}`}
+                    className="associations__item"
+                  >
+                    <div className="associations__details">
+                      {renderEntityName(entity)}
+
+                      <span className="associations__type">
+                        {entity.refModel} · {entity.count}{' '}
+                        {entity.count === 1 ? 'user' : 'users'}
+                      </span>
+                    </div>
+
+                    {isOwner && (
+                      <span className="associations__type">
+                        Author-defined
+                      </span>
+                    )}
+                  </li>
+                ))}
+            </ul>
+          )}
+
           <h3>Your Associations</h3>
 
           {associations.length === 0 ? (
@@ -245,14 +313,30 @@ const Associations = ({ refModel, refId }) => {
                   <li
                     key={association._id}
                     className="associations__item"
-                  >
+                  >  
                     <div className="associations__details">
                       {renderEntityName(entity)}
 
                       <span className="associations__type">
                         {entity.refModel}
                       </span>
+
+                      {association.inherentTo && (
+                        <span className="associations__type">
+                          Inherent
+                        </span>
+                      )}
                     </div>
+                    
+                    {isOwner && !association.inherentTo && (
+                      <button
+                        type="button"
+                        onClick={() => handleAdd(entity, 'inherent')}
+                        disabled={saving}
+                      >
+                        Make Inherent
+                      </button>
+                    )}
 
                     <button
                       type="button"

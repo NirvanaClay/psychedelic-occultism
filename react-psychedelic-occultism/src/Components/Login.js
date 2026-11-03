@@ -16,9 +16,16 @@ const LoginForm = ({ setIsLoggedIn, user, setUser }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const redirectTo = location.state?.from
-    ? `${location.state.from.pathname}${location.state.from.search || ''}${location.state.from.hash || ''}`
-    : '/';
+
+  const from = location.state?.from;
+
+  const redirectTo =
+    typeof from === 'string'
+      ? from
+      : from?.pathname
+        ? `${from.pathname}${from.search || ''}${from.hash || ''}`
+        : '/';
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();

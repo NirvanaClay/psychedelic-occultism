@@ -1,7 +1,7 @@
-
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import AddToWebButton from './AddToWebButton';
+import Associations from './Associations';
 import '../Styles/quote.scss';
 
 const Quote = () => {
@@ -65,6 +65,7 @@ const Quote = () => {
       >
         Add to Web
       </AddToWebButton>
+      <Associations refModel="Quote" refId={quote._id} />
     </div>
   );
 };

@@ -28,6 +28,16 @@ const entityRoutes = {
     path: (entity) => `/spirituality/${entity.refId}`,
     identifier: 'refId',
   },
+
+  Quote: {
+    path: (entity) => `/quotes/${entity.refId}`,
+    identifier: 'refId',
+  },
+
+  Writing: {
+    path: (entity) => `/writings/${entity.refId}`,
+    identifier: 'refId',
+  },
 };
 
 export const getEntityUrl = (entity) => {

@@ -5,6 +5,7 @@ import AddToWebButton from './AddToWebButton';
 import QuoteSlider from './QuoteSlider';
 import Slider from './Slider';
 import Associations from './Associations';
+import QuoteList from './QuoteList';
 
 import '../Styles/person.scss';
 
@@ -79,7 +80,9 @@ const Person = ({ activeDropdownId, setActiveDropdownId }) => {
       <p>{person.bio}</p>
 
       <h2>Quotes</h2>
-        <QuoteSlider quotes={quotes} />
+      <QuoteSlider quotes={quotes} />
+      <QuoteList quotes={quotes} />
+      
       <h2>Sources</h2>
 
       {sources.length > 0 ? (

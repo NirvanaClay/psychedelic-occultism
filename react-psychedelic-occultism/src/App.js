@@ -172,7 +172,7 @@ useEffect(() => {
         <Route path="/spirituality/:id/create-summary" element={<CreateSummary />} />
         <Route path="/writings" element={<Writings />} />
         <Route path="/writings/create" element={<CreateWriting />} />
-        <Route path="/writings/:id" element={<Writing />} />
+        <Route path="/writings/:id" element={<Writing user={user} />} />
         <Route path="/experiences/create" element={<ExperienceShare />} />
         <Route path="/my-space/webs" element={<WebList />} />
         <Route path="/webs/create" element={<WebCreate />} />

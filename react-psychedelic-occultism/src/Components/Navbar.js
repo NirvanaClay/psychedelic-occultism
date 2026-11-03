@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import '../Styles/navbar.css';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import '../Styles/navbar.scss';
 
 import { useAuth } from "../Hooks/useAuth";
 // const { user, logout } = useAuth();
@@ -12,6 +12,8 @@ const NavBar = ({ isLoggedIn, setIsLoggedIn, user, setUser }) => {
   const [isExploreOpen, setIsExploreOpen] = useState(false);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [isMySpaceOpen, setIsMySpaceOpen] = useState(false);
+
+  const location = useLocation();
 
   const handleLogout = () => {
     // localStorage.removeItem('token'); // Remove the token
@@ -53,13 +55,16 @@ const NavBar = ({ isLoggedIn, setIsLoggedIn, user, setUser }) => {
           onMouseLeave={() => setIsCreateOpen(false)}
         >
           <span className="dropdown-title">Create ▼</span>
+
           {isCreateOpen && (
             <ul className="dropdown-menu">
               <li><Link to="/webs/create">New Web</Link></li>
               <li><Link to="/experiences/create">Share Experience</Link></li>
+              <li><Link to="/writings/create">New Writing</Link></li>
               <li><Link to="/frameworks/create">Contribute Framework</Link></li>
             </ul>
           )}
+
         </li>
         {isLoggedIn && (
         <li
@@ -102,7 +107,14 @@ const NavBar = ({ isLoggedIn, setIsLoggedIn, user, setUser }) => {
         ) : (
           <>
             <li><Link to="/register">Register</Link></li>
-            <li><Link to="/login">Login</Link></li>
+            <li>
+              <Link
+                to="/login"
+                state={{ from: location.pathname + location.search }}
+              >
+                Login
+              </Link>
+            </li>
           </>
         )}
       </ul>

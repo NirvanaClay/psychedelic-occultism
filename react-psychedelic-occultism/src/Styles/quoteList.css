@@ -1,0 +1,52 @@
+.quote-list {
+  width: 100%;
+  max-width: 700px;
+  margin: 40px auto;
+}
+
+.quote-list h2 {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.quote-list .quote-list-items {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 15px;
+}
+
+.quote-list .quote-list-item {
+  display: block;
+  padding: 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.quote-list .quote-list-item:visited, .quote-list .quote-list-item:hover, .quote-list .quote-list-item:active {
+  color: inherit;
+  text-decoration: none;
+}
+
+.quote-list .quote-list-item:hover {
+  border-color: #888;
+}
+
+.quote-list .quote-list-item blockquote {
+  margin: 0 0 10px;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.quote-list .quote-list-item p {
+  margin: 5px 0 0;
+  font-size: 0.9rem;
+  text-align: center;
+}
+/*# sourceMappingURL=quoteList.css.map */

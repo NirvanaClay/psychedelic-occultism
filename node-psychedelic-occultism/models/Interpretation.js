@@ -2,23 +2,19 @@ const mongoose = require('mongoose');
 
 const Schema = mongoose.Schema;
 
+const entityDefinitions = require('../config/entityDefinitions');
+
+const interpretableTypes = Object.keys(entityDefinitions).filter(
+  (type) => entityDefinitions[type].interpretable
+);
+
 const InterpretationSchema = new Schema(
   {
     subject: {
       refModel: {
         type: String,
         required: true,
-        enum: [
-          'Concept',
-          'Experience',
-          'Association',
-          'Web',
-          'Source',
-          'Technique',
-          'Spirituality',
-          'Person',
-          'Writing',
-        ],
+        enum: interpretableTypes,
       },
       refId: {
         type: Schema.Types.ObjectId,

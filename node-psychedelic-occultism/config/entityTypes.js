@@ -1,4 +1,6 @@
-const entityTypes = {
+const entityDefinitions = require('./entityDefinitions');
+
+const entityConfig = {
   Concept: {
     model: require('../models/Concept'),
     searchField: 'name',
@@ -33,14 +35,66 @@ const entityTypes = {
     displayField: 'name',
     label: 'Spiritualities',
   },
-  
+
   Writing: {
     model: require('../models/Writing'),
-    searchField: 'title',
+    searchFields: ['title', 'content'],
     displayField: 'title',
+    fallbackDisplayField: 'content',
     label: 'Writings',
   },
+  
+  Quote: {
+    model: require('../models/Quote'),
+    searchField: 'text',
+    displayField: 'text',
+    label: 'Quotes',
+  },
 
+  Interpretation: {
+    model: require('../models/Interpretation'),
+    searchField: 'content',
+    displayField: 'content',
+    label: 'Interpretations',
+  },
+
+  Technique: {
+    model: require('../models/Technique'),
+    searchField: 'name',
+    displayField: 'name',
+    label: 'Techniques',
+  },
+
+  Summary: {
+    model: require('../models/Summary'),
+    searchField: 'title',
+    displayField: 'title',
+    label: 'Summaries',
+  },
+
+  Web: {
+    model: require('../models/Web'),
+    searchField: 'title',
+    displayField: 'title',
+    label: 'Webs',
+  },
 };
 
+const entityTypes = Object.fromEntries(
+  Object.entries(entityConfig).map(([type, config]) => {
+    if (!entityDefinitions[type]) {
+      throw new Error(`Missing entity definition: ${type}`);
+    }
+
+    return [
+      type,
+      {
+        ...config,
+        ...entityDefinitions[type],
+      },
+    ];
+  })
+);
+
 module.exports = entityTypes;
+
