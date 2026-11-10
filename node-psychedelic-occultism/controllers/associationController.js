@@ -97,7 +97,12 @@ router.get('/common/:refModel/:refId', async (req, res) => {
 
       const document = await config.model
         .findById(item.refId)
-        .select(config.displayField)
+        .select([
+          config.displayField,
+          config.fallbackDisplayField,
+          'slug',
+          'image',
+        ].filter(Boolean).join(' '))
         .lean();
 
       if (!document) continue;

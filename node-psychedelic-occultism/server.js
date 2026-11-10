@@ -32,6 +32,9 @@ const writingRoutes = require('./controllers/writingController');
 const definitionController = require('./controllers/definitionController');
 const selectionController = require('./controllers/selectionController');
 const interpretationController = require('./controllers/interpretationController');
+const reportController = require('./controllers/reportController');
+const experienceController = require('./controllers/experienceController');
+const substanceController = require('./controllers/substanceController');
 
 // // Use routes
 
@@ -66,6 +69,12 @@ app.use('/api/selections', selectionController);
 app.use('/api/entity-search', entitySearchRoutes);
 
 app.use('/api/interpretations', interpretationController);
+
+app.use('/api/reports', reportController);
+
+app.use('/api/experiences', experienceController);
+
+app.use('/api/substances', substanceController);
 
 
 // Root route

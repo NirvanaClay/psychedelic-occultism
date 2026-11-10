@@ -1,44 +1,84 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../Styles/entitySearch.scss';
 
 const API_URL = 'http://localhost:3001/api';
 
-const EntitySearch = ({ onSelect, excludeEntity = null }) => {
-  const [entityTypes, setEntityTypes] = useState([]);
+const creatableTypes = {
+  Concept: {
+    endpoint: '/concepts',
+    label: 'Concept',
+  },
+  Experience: {
+    endpoint: '/experiences',
+    label: 'Experience',
+  },
+  Source: {
+    endpoint: '/sources',
+    label: 'Source',
+  },
+  Person: {
+    endpoint: '/people',
+    label: 'Person',
+  },
+};
+
+const sourceTypes = [
+  'Book',
+  'Sacred Text',
+  'Article',
+  'Website',
+  'Talk',
+  'Podcast',
+  'Video',
+  'Other',
+];
+
+const formatEntityName = (name) => {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+};
+
+const EntitySearch = ({
+  onSelect,
+  excludeEntity = null,
+  fixedType = '',
+}) => {
   const [query, setQuery] = useState('');
-  const [type, setType] = useState('');
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const [showCreate, setShowCreate] = useState(false);
+  const [creationType, setCreationType] = useState(fixedType || '');
+  const [newName, setNewName] = useState('');
+  const [newSummary, setNewSummary] = useState('');
+  const [newSourceType, setNewSourceType] = useState('Book');
+  const [creating, setCreating] = useState(false);
+  const [capitalizationChoice, setCapitalizationChoice] =
+    useState('suggested');
+  const [existingEntity, setExistingEntity] = useState(null);
+
+  const searchInputRef = useRef(null);
+
+  const createType = fixedType || creationType;
+  const createConfig = creatableTypes[createType];
+
+  const suggestedName = formatEntityName(newName);
+
+  const showCapitalizationChoice =
+    Boolean(newName.trim()) &&
+    suggestedName !== newName.trim();
+
+  const finalName =
+    showCapitalizationChoice &&
+    capitalizationChoice === 'suggested'
+      ? suggestedName
+      : newName.trim();
+
   useEffect(() => {
-    const controller = new AbortController();
-
-    const fetchTypes = async () => {
-      try {
-        const response = await fetch(`${API_URL}/entity-search/types`, {
-          headers: {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          },
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to load entity types');
-        }
-
-        const data = await response.json();
-        setEntityTypes(data.types || []);
-      } catch (err) {
-        if (err.name !== 'AbortError') {
-          console.error('Error loading entity types:', err);
-        }
-      }
-    };
-
-    fetchTypes();
-
-    return () => controller.abort();
+    searchInputRef.current?.focus();
   }, []);
 
   useEffect(() => {
@@ -53,25 +93,21 @@ const EntitySearch = ({ onSelect, excludeEntity = null }) => {
 
     const controller = new AbortController();
 
-    const timeout = setTimeout(async () => {
-      setLoading(true);
-      setError('');
+    setLoading(true);
+    setResults([]);
+    setError('');
 
+    const timeout = setTimeout(async () => {
       try {
         const params = new URLSearchParams({ q: search });
 
-        if (type) {
-          params.set('type', type);
+        if (fixedType) {
+          params.set('type', fixedType);
         }
 
         const response = await fetch(
           `${API_URL}/entity-search?${params.toString()}`,
-          {
-            headers: {
-              Authorization: `Bearer ${localStorage.getItem('token')}`,
-            },
-            signal: controller.signal,
-          }
+          { signal: controller.signal }
         );
 
         if (!response.ok) {
@@ -79,6 +115,8 @@ const EntitySearch = ({ onSelect, excludeEntity = null }) => {
         }
 
         const data = await response.json();
+
+        if (controller.signal.aborted) return;
 
         const filtered = (data.results || []).filter((entity) => {
           if (!excludeEntity) return true;
@@ -106,41 +144,153 @@ const EntitySearch = ({ onSelect, excludeEntity = null }) => {
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [query, type, excludeEntity?.refModel, excludeEntity?.refId]);
+  }, [
+    query,
+    fixedType,
+    excludeEntity?.refModel,
+    excludeEntity?.refId,
+  ]);
+
+  const resetCreate = () => {
+    setShowCreate(false);
+    setCreationType(fixedType || '');
+    setNewName('');
+    setNewSummary('');
+    setNewSourceType('Book');
+    setCapitalizationChoice('suggested');
+    setExistingEntity(null);
+    setError('');
+  };
 
   const handleSelect = (entity) => {
     onSelect(entity);
     setQuery('');
     setResults([]);
+    resetCreate();
+  };
+
+  const handleStartCreate = () => {
+    setCreationType(fixedType || '');
+    setNewName(query.trim());
+    setNewSummary('');
+    setNewSourceType('Book');
+    setCapitalizationChoice('suggested');
+    setExistingEntity(null);
+    setError('');
+    setShowCreate(true);
+  };
+
+  const handleCreate = async () => {
+    if (!createConfig || creating) return;
+
+    if (!newName.trim()) {
+      setError('Name or title is required.');
+      return;
+    }
+
+    const token = localStorage.getItem('token');
+
+    if (!token) {
+      setError('You must be logged in to create an entity.');
+      return;
+    }
+
+    setCreating(true);
+    setExistingEntity(null);
+    setError('');
+
+    try {
+      const response = await fetch(
+        `${API_URL}${createConfig.endpoint}`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(
+            createType === 'Source'
+              ? {
+                  title: finalName,
+                  type: newSourceType,
+                  description: newSummary.trim(),
+                }
+              : createType === 'Person'
+                ? {
+                    name: finalName,
+                    bio: newSummary.trim(),
+                  }
+                : {
+                    name: finalName,
+                    summary: newSummary.trim(),
+                  }
+          ),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.status === 409 && data.existingEntity) {
+        setExistingEntity({
+          refModel: createType,
+          refId: data.existingEntity._id,
+          name:
+            data.existingEntity.name ||
+            data.existingEntity.title,
+          slug: data.existingEntity.slug,
+        });
+
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          data.error ||
+            `Failed to create ${createConfig.label.toLowerCase()}.`
+        );
+      }
+
+      const createdEntity = {
+        refModel: createType,
+        refId: data._id,
+        name: data.name || data.title,
+        slug: data.slug,
+      };
+
+      handleSelect(createdEntity);
+    } catch (err) {
+      console.error('Error creating entity:', err);
+      setError(err.message);
+    } finally {
+      setCreating(false);
+    }
   };
 
   return (
     <div className="entity-search">
       <div className="entity-search__controls">
         <input
+          ref={searchInputRef}
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search for an entity..."
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.preventDefault();
+          }}
+          placeholder={
+            fixedType
+              ? `Search ${fixedType.toLowerCase()}...`
+              : 'Search for an entity...'
+          }
           aria-label="Search entities"
+          disabled={creating}
         />
-
-        <select
-          value={type}
-          onChange={(e) => setType(e.target.value)}
-          aria-label="Filter entity type"
-        >
-          <option value="">All types</option>
-          {entityTypes.map((entityType) => (
-            <option key={entityType.value} value={entityType.value}>
-              {entityType.label}
-            </option>
-          ))}
-        </select>
       </div>
 
       {loading && (
-        <p className="entity-search__message">Searching...</p>
+        <p className="entity-search__message">
+          Searching...
+        </p>
       )}
 
       {error && (
@@ -149,7 +299,7 @@ const EntitySearch = ({ onSelect, excludeEntity = null }) => {
         </p>
       )}
 
-      {!loading && !error && query.trim() && (
+      {!loading && !error && query.trim() && !showCreate && (
         <div className="entity-search__results">
           {results.length === 0 ? (
             <p className="entity-search__message">
@@ -162,6 +312,7 @@ const EntitySearch = ({ onSelect, excludeEntity = null }) => {
                 key={`${entity.refModel}-${entity.refId}`}
                 className="entity-search__result"
                 onClick={() => handleSelect(entity)}
+                disabled={creating}
               >
                 <span className="entity-search__name">
                   {entity.name}
@@ -175,8 +326,234 @@ const EntitySearch = ({ onSelect, excludeEntity = null }) => {
           )}
         </div>
       )}
+
+      {!showCreate && (
+        <div className="entity-search__create-action">
+          <button
+            type="button"
+            onClick={handleStartCreate}
+            disabled={creating}
+          >
+            {fixedType
+              ? `+ Create New ${fixedType}`
+              : '+ Add Something New'}
+          </button>
+        </div>
+      )}
+
+      {showCreate && (
+        <div className="entity-search__create-form">
+          <h4>
+            {createConfig
+              ? `Create New ${createConfig.label}`
+              : 'Add Something New'}
+          </h4>
+
+          {!fixedType && (
+            <div className="entity-search__field">
+              <label htmlFor="new-entity-type">
+                What would you like to create?
+              </label>
+
+              <select
+                id="new-entity-type"
+                value={creationType}
+                onChange={(e) => {
+                  setCreationType(e.target.value);
+                  setExistingEntity(null);
+                  setError('');
+                }}
+                disabled={creating}
+              >
+                <option value="">Select a type...</option>
+
+                {Object.entries(creatableTypes).map(
+                  ([value, config]) => (
+                    <option key={value} value={value}>
+                      {config.label}
+                    </option>
+                  )
+                )}
+              </select>
+            </div>
+          )}
+
+          {createConfig && (
+            <>
+              <div className="entity-search__field">
+                <label htmlFor="new-entity-name">
+                  {createType === 'Source' ? 'Title' : 'Name'}
+                </label>
+
+                <input
+                  id="new-entity-name"
+                  type="text"
+                  value={newName}
+                  onChange={(e) => {
+                    setNewName(e.target.value);
+                    setCapitalizationChoice('suggested');
+                    setExistingEntity(null);
+                    setError('');
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') e.preventDefault();
+                  }}
+                  required
+                  disabled={creating}
+                />
+              </div>
+
+              {showCapitalizationChoice && (
+                <div className="entity-search__field">
+                  <p>
+                    Did you mean{' '}
+                    <strong>{suggestedName}</strong>, or is
+                    your original capitalization intentional?
+                  </p>
+
+                  <label>
+                    <input
+                      type="radio"
+                      name="entity-capitalization"
+                      value="suggested"
+                      checked={
+                        capitalizationChoice === 'suggested'
+                      }
+                      onChange={() =>
+                        setCapitalizationChoice('suggested')
+                      }
+                      disabled={creating}
+                    />
+                    {' '}
+                    Use suggested capitalization:{' '}
+                    <strong>{suggestedName}</strong>
+                  </label>
+
+                  <label>
+                    <input
+                      type="radio"
+                      name="entity-capitalization"
+                      value="original"
+                      checked={
+                        capitalizationChoice === 'original'
+                      }
+                      onChange={() =>
+                        setCapitalizationChoice('original')
+                      }
+                      disabled={creating}
+                    />
+                    {' '}
+                    Keep my capitalization:{' '}
+                    <strong>{newName.trim()}</strong>
+                  </label>
+                </div>
+              )}
+
+              {createType === 'Source' && (
+                <div className="entity-search__field">
+                  <label htmlFor="new-source-type">
+                    Source Type
+                  </label>
+
+                  <select
+                    id="new-source-type"
+                    value={newSourceType}
+                    onChange={(e) => {
+                      setNewSourceType(e.target.value);
+                      setExistingEntity(null);
+                    }}
+                    disabled={creating}
+                  >
+                    {sourceTypes.map((sourceType) => (
+                      <option
+                        key={sourceType}
+                        value={sourceType}
+                      >
+                        {sourceType}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              <div className="entity-search__field">
+                <label htmlFor="new-entity-summary">
+                  {createType === 'Source'
+                    ? 'Description (optional)'
+                    : createType === 'Person'
+                      ? 'Biography (optional)'
+                      : 'Summary (optional)'}
+                </label>
+
+                <textarea
+                  id="new-entity-summary"
+                  value={newSummary}
+                  onChange={(e) =>
+                    setNewSummary(e.target.value)
+                  }
+                  rows={3}
+                  disabled={creating}
+                />
+              </div>
+
+              {existingEntity && (
+                <div className="entity-search__existing">
+                  <p>
+                    This {createConfig.label.toLowerCase()}{' '}
+                    already exists:{' '}
+                    <strong>{existingEntity.name}</strong>.
+                  </p>
+
+                  <p>
+                    Would you like to associate the existing{' '}
+                    {createConfig.label.toLowerCase()}{' '}
+                    instead?
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSelect(existingEntity)
+                    }
+                    disabled={creating}
+                  >
+                    Use Existing {createConfig.label}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
+          <div className="entity-search__create-buttons">
+            <button
+              type="button"
+              onClick={resetCreate}
+              disabled={creating}
+            >
+              Cancel
+            </button>
+
+            {createConfig && (
+              <button
+                type="button"
+                onClick={handleCreate}
+                disabled={
+                  creating ||
+                  !newName.trim() ||
+                  !!existingEntity
+                }
+              >
+                {creating
+                  ? 'Creating...'
+                  : `Create ${createConfig.label}`}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
 
 export default EntitySearch;
+

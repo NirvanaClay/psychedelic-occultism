@@ -1,86 +1,29 @@
-
 const express = require('express');
-const mongoose = require('mongoose');
 const router = express.Router();
 
 const Experience = require('../models/Experience');
 const protect = require('../middleware/authMiddleware');
+const findExistingEntity = require('../utils/findExistingEntity');
 
-// Optional authentication for public GET routes.
-// Assumes protect sets req.user.userId when a valid token is provided.
-const optionalAuth = (req, res, next) => {
-  if (!req.headers.authorization) {
-    return next();
-  }
-
-  return protect(req, res, next);
-};
-
-// Determine whether a user can view an experience.
-const canViewExperience = (experience, userId) => {
-  const isOwner =
-    userId &&
-    experience.user._id.toString() === userId.toString()
-
-  if (isOwner) return true;
-
-  switch (experience.visibility) {
-    case 'Public':
-      return true;
-
-    case 'Members Only':
-      return Boolean(userId);
-
-    case 'Friends Only':
-    case 'Private':
-    default:
-      return false;
-  }
-};
-
-// Get all visible experiences
-router.get('/all', optionalAuth, async (req, res) => {
+// Get all experiences
+router.get('/all', async (req, res) => {
   try {
-    const userId = req.user?.userId;
-
-    const visibilityConditions = [
-      { visibility: 'Public' },
-    ];
-
-    if (userId) {
-      visibilityConditions.push(
-        { visibility: 'Members Only' },
-        { user: userId }
-      );
-    }
-
-    const experiences = await Experience.find({
-      $or: visibilityConditions,
-    })
-      .populate('user', 'username')
-      .sort({ createdAt: -1 });
+    const experiences = await Experience.find()
+      .populate('createdBy', 'username');
 
     res.json(experiences);
   } catch (error) {
     console.error('Error fetching experiences:', error);
-
-    res.status(500).json({
-      error: 'Server error',
-    });
+    res.status(500).json({ error: 'Server error' });
   }
 });
 
-// Get a specific experience by ID
-router.get('/:id', optionalAuth, async (req, res) => {
+// Get a specific experience by slug
+router.get('/:slug', async (req, res) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(400).json({
-        error: 'Invalid experience ID',
-      });
-    }
-
-    const experience = await Experience.findById(req.params.id)
-      .populate('user', 'username');
+    const experience = await Experience.findOne({
+      slug: req.params.slug,
+    }).populate('createdBy', 'username');
 
     if (!experience) {
       return res.status(404).json({
@@ -88,57 +31,50 @@ router.get('/:id', optionalAuth, async (req, res) => {
       });
     }
 
-    if (!canViewExperience(experience, req.user?.userId)) {
-      return res.status(403).json({
-        error: 'Not authorized to view this experience',
-      });
-    }
-
     res.json(experience);
   } catch (error) {
     console.error('Error fetching experience:', error);
-
-    res.status(500).json({
-      error: 'Server error',
-    });
+    res.status(500).json({ error: 'Server error' });
   }
 });
 
 // Create an experience
 router.post('/', protect, async (req, res) => {
   try {
-    const {
-      title,
-      content,
-      type,
-      tags,
-      visibility,
-      anonymous,
-      date,
-    } = req.body;
+    const { name, summary } = req.body;
 
-    if (!title?.trim() || !content?.trim() || !type) {
+    if (typeof name !== 'string' || !name.trim()) {
       return res.status(400).json({
-        error: 'Title, content, and type are required',
+        error: 'Experience name is required',
       });
     }
 
-    const experience = new Experience({
-      user: req.user.userId,
-      title,
-      content,
-      type,
-      tags,
-      visibility,
-      anonymous,
-      date,
+    const existing = await findExistingEntity(Experience, name);
+
+    if (existing) {
+      return res.status(409).json({
+        error: `The experience "${existing.name}" already exists.`,
+        existingEntity: existing,
+      });
+    }
+
+    const newExperience = new Experience({
+      name,
+      summary,
+      createdBy: req.user.userId,
     });
 
-    await experience.save();
+    const savedExperience = await newExperience.save();
 
-    res.status(201).json(experience);
+    res.status(201).json(savedExperience);
   } catch (error) {
     console.error('Error creating experience:', error);
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        error: 'An experience with this name or slug already exists.',
+      });
+    }
 
     res.status(400).json({
       error: error.message,
@@ -149,11 +85,7 @@ router.post('/', protect, async (req, res) => {
 // Update an experience
 router.put('/:id', protect, async (req, res) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(400).json({
-        error: 'Invalid experience ID',
-      });
-    }
+    const { name, summary } = req.body;
 
     const experience = await Experience.findById(req.params.id);
 
@@ -163,27 +95,38 @@ router.put('/:id', protect, async (req, res) => {
       });
     }
 
-    if (experience.user.toString() !== req.user.userId) {
+    if (String(experience.createdBy) !== String(req.user.userId)) {
       return res.status(403).json({
         error: 'Not authorized to edit this experience',
       });
     }
 
-    const editableFields = [
-      'title',
-      'content',
-      'type',
-      'tags',
-      'visibility',
-      'anonymous',
-      'date',
-    ];
-
-    editableFields.forEach((field) => {
-      if (req.body[field] !== undefined) {
-        experience[field] = req.body[field];
+    if (name !== undefined) {
+      if (typeof name !== 'string' || !name.trim()) {
+        return res.status(400).json({
+          error: 'Experience name is required',
+        });
       }
-    });
+
+      const existing = await findExistingEntity(
+        Experience,
+        name,
+        experience._id
+      );
+
+      if (existing) {
+        return res.status(409).json({
+          error: `The experience "${existing.name}" already exists.`,
+          existingEntity: existing,
+        });
+      }
+
+      experience.name = name;
+    }
+
+    if (summary !== undefined) {
+      experience.summary = summary;
+    }
 
     await experience.save();
 
@@ -191,8 +134,14 @@ router.put('/:id', protect, async (req, res) => {
   } catch (error) {
     console.error('Error updating experience:', error);
 
+    if (error.code === 11000) {
+      return res.status(409).json({
+        error: 'An experience with this name or slug already exists.',
+      });
+    }
+
     res.status(400).json({
-      error: error.message,
+      error: 'Failed to update experience',
     });
   }
 });
@@ -200,12 +149,6 @@ router.put('/:id', protect, async (req, res) => {
 // Delete an experience
 router.delete('/:id', protect, async (req, res) => {
   try {
-    if (!mongoose.isValidObjectId(req.params.id)) {
-      return res.status(400).json({
-        error: 'Invalid experience ID',
-      });
-    }
-
     const experience = await Experience.findById(req.params.id);
 
     if (!experience) {
@@ -214,7 +157,7 @@ router.delete('/:id', protect, async (req, res) => {
       });
     }
 
-    if (experience.user.toString() !== req.user.userId) {
+    if (String(experience.createdBy) !== String(req.user.userId)) {
       return res.status(403).json({
         error: 'Not authorized to delete this experience',
       });
@@ -235,4 +178,3 @@ router.delete('/:id', protect, async (req, res) => {
 });
 
 module.exports = router;
-

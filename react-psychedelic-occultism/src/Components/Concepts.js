@@ -57,6 +57,10 @@ const Concepts = () => {
         to other ideas, people, and sources.
       </p>
 
+      <Link to="/concepts/create">
+        Create Concept
+      </Link>
+
       <input
         type="text"
         className="concepts__search"

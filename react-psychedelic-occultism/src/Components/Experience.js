@@ -1,14 +1,14 @@
+
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
-import AddToWebButton from './AddToWebButton';
 import Associations from './Associations';
 import Interpretations from './Interpretations';
 
-import '../Styles/experience.css';
+import '../Styles/experience.scss';
 
 const Experience = ({ user }) => {
-  const { id: experienceId } = useParams();
+  const { slug } = useParams();
 
   const [experience, setExperience] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -24,7 +24,7 @@ const Experience = ({ user }) => {
 
       try {
         const response = await fetch(
-          `http://localhost:3001/api/experiences/${experienceId}`,
+          `http://localhost:3001/api/experiences/${encodeURIComponent(slug)}`,
           { signal: controller.signal }
         );
 
@@ -49,42 +49,46 @@ const Experience = ({ user }) => {
     fetchExperience();
 
     return () => controller.abort();
-  }, [experienceId]);
+  }, [slug]);
 
   if (loading) return <div>Loading experience...</div>;
   if (error) return <div>{error}</div>;
   if (!experience) return <div>Experience not found.</div>;
 
   return (
-    <div id="experience">
+    <main className="experience">
       <header className="experience__header">
-        <h1>{experience.title}</h1>
+        <span className="experience__eyebrow">
+          Explore / Experience
+        </span>
 
-        <p className="experience__type">
-          {experience.type}
-        </p>
+        <h1>{experience.name}</h1>
+
+        {experience.summary && (
+          <p className="experience__summary">
+            {experience.summary}
+          </p>
+        )}
       </header>
 
       <div className="experience__content">
-        <p>{experience.content}</p>
+        <section className="experience__section">
+          <Interpretations
+            refModel="Experience"
+            refId={experience._id}
+            user={user}
+          />
+        </section>
+
+        <section className="experience__section">
+          <Associations
+            refModel="Experience"
+            refId={experience._id}
+            name={experience.name}
+          />
+        </section>
       </div>
-
-      <AddToWebButton
-        refModel="Experience"
-        refId={experience._id}
-      />
-
-      <Interpretations
-        refModel="Experience"
-        refId={experience._id}
-        user={user}
-      />
-
-      <Associations
-        refModel="Experience"
-        refId={experience._id}
-      />
-    </div>
+    </main>
   );
 };
 

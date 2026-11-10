@@ -1,33 +1,40 @@
-
 .associations {
   width: 100%;
-  margin: 20px 0;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid #e2e4e8;
+  border-radius: 10px;
+  background: #fff;
+  color: #30343b;
+
+  // Header and primary action
 
   &__header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 15px;
+    gap: 16px;
     margin-bottom: 20px;
 
     h2 {
       margin: 0;
       font-size: 1.4rem;
+      font-weight: 600;
     }
 
     button {
-      padding: 9px 14px;
-      border: 1px solid #333;
-      border-radius: 5px;
-      background: #333;
-      color: white;
+      padding: 9px 15px;
+      border: 1px solid #30343b;
+      border-radius: 6px;
+      background: #30343b;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 500;
       cursor: pointer;
+      transition: background 0.15s ease;
 
       &:hover:not(:disabled) {
-        background: #555;
+        background: #4a505a;
       }
 
       &:disabled {
@@ -37,13 +44,118 @@
     }
   }
 
-  &__search {
-    margin-bottom: 20px;
-    padding: 15px;
-    border: 1px solid #eee;
-    border-radius: 6px;
-    background: #fafafa;
+  // Persistent association selection
+
+  &__selection {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border: 1px solid #cdd8e8;
+    border-radius: 7px;
+    background: #f4f7fb;
+    font-size: 0.9rem;
+    line-height: 1.5;
+
+    strong {
+      font-weight: 600;
+      color: #283d5b;
+      overflow-wrap: anywhere;
+    }
+
+    button {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border: 1px solid #c8d0dc;
+      border-radius: 5px;
+      background: #fff;
+      color: #46566b;
+      font-size: 0.85rem;
+      cursor: pointer;
+
+      &:hover {
+        background: #e8eef6;
+      }
+    }
   }
+
+  &__selection-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+
+    > button {
+      padding: 8px 13px;
+      border: 1px solid #cbd0d7;
+      border-radius: 6px;
+      background: #f8f9fa;
+      color: #30343b;
+      font-size: 0.9rem;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: #e9edf2;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      &:last-child:not(:first-child) {
+        background: #30343b;
+        border-color: #30343b;
+        color: #fff;
+
+        &:hover:not(:disabled) {
+          background: #4a505a;
+        }
+      }
+    }
+  }
+
+  // Association creation and mode selection
+
+  &__search {
+    margin-bottom: 22px;
+    padding: 16px;
+    border: 1px solid #e2e4e8;
+    border-radius: 7px;
+    background: #fafbfc;
+  }
+
+  &__mode {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    border: 1px solid #e2e4e8;
+    border-radius: 6px;
+    background: #fff;
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      color: #414751;
+      cursor: pointer;
+    }
+
+    input[type='radio'] {
+      margin: 0;
+      accent-color: #30343b;
+      cursor: pointer;
+    }
+  }
+
+  // Association lists
 
   &__list {
     list-style: none;
@@ -55,51 +167,75 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 15px;
-    padding: 12px 0;
-    border-bottom: 1px solid #eee;
+    gap: 14px;
+    padding: 14px 4px;
+    border-bottom: 1px solid #eceef1;
 
     &:last-child {
       border-bottom: 0;
+    }
+
+    > button:not(.associations__remove) {
+      flex-shrink: 0;
+      padding: 7px 11px;
+      border: 1px solid #cbd0d7;
+      border-radius: 5px;
+      background: #f8f9fa;
+      color: #30343b;
+      font-size: 0.85rem;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: #e9edf2;
+      }
+
+      &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
     }
   }
 
   &__details {
     display: flex;
+    flex: 1;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
     min-width: 0;
   }
 
   &__name {
+    color: #315b94;
+    font-size: 0.95rem;
     font-weight: 600;
+    line-height: 1.5;
     overflow-wrap: anywhere;
+    text-decoration: none;
 
-    &[href] {
-      color: #3366cc;
-      text-decoration: none;
-
-      &:hover {
-        text-decoration: underline;
-      }
+    &:hover {
+      text-decoration: underline;
     }
   }
 
   &__type {
-    font-size: 0.8rem;
-    color: #777;
+    display: block;
+    font-size: 0.82rem;
+    color: #737b86;
+    opacity: 0.9;
   }
 
   &__remove {
-    padding: 6px 10px;
-    border: 1px solid #ccc;
+    flex-shrink: 0;
+    padding: 7px 11px;
+    border: 1px solid #e5c8c8;
     border-radius: 5px;
     background: transparent;
-    color: #a22;
+    color: #a33a3a;
+    font-size: 0.85rem;
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      background: #fff0f0;
+      background: #fff1f1;
     }
 
     &:disabled {
@@ -108,33 +244,70 @@
     }
   }
 
-  h3 {
-    margin: 24px 0 12px;
-    font-size: 1.15rem;
-  }
+  // Section headings and feedback
 
-  &__type {
-    display: block;
-    font-size: 0.85rem;
-    opacity: 0.7;
+  h3 {
+    margin: 28px 0 10px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid #e2e4e8;
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: #30343b;
   }
 
   &__empty {
-    color: #777;
+    margin: 10px 0 18px;
+    color: #858b94;
+    font-size: 0.9rem;
     font-style: italic;
   }
 
   &__error {
+    margin: 12px 0;
+    padding: 10px 12px;
+    border: 1px solid #f0cccc;
+    border-radius: 5px;
+    background: #fff6f6;
     color: #b42318;
-    margin-bottom: 15px;
+    font-size: 0.9rem;
   }
 
-  @media (max-width: 480px) {
-    padding: 15px;
+  // Responsive layout
+
+  @media (max-width: 600px) {
+    padding: 16px;
 
     &__header {
       align-items: flex-start;
       flex-direction: column;
+    }
+
+    &__selection {
+      align-items: flex-start;
+    }
+
+    &__selection-actions {
+      align-items: stretch;
+      flex-direction: column;
+
+      > button {
+        width: 100%;
+      }
+    }
+
+    &__mode {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    &__item {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    &__details {
+      flex-basis: 100%;
     }
   }
 }

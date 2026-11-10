@@ -1,8 +1,30 @@
-#experience {
+.experience {
   padding: 20px 50px;
 }
 
-#experience h1 {
+.experience__header {
   text-align: center;
+  margin-bottom: 30px;
+}
+
+.experience__eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.875rem;
+}
+
+.experience__summary {
+  max-width: 700px;
+  margin: 15px auto;
+  line-height: 1.6;
+}
+
+.experience__content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.experience__section {
+  margin-bottom: 30px;
 }
 /*# sourceMappingURL=experience.css.map */

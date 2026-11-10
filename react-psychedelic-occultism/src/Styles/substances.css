@@ -1,0 +1,102 @@
+.substances {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.substances h1 {
+  font-size: 2rem;
+  margin: 0 0 15px;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+}
+
+.substances__intro {
+  max-width: 700px;
+  margin: 0 auto 30px;
+  line-height: 1.6;
+  text-align: center;
+  color: #e8e8e8;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+}
+
+.substances__search {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  padding: 12px 16px;
+  margin: 0 auto 35px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 1rem;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  background-color: #fff;
+}
+
+.substances__search:focus {
+  outline: none;
+  border-color: #777;
+  -webkit-box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+          box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+}
+
+.substances__list {
+  display: -ms-grid;
+  display: grid;
+  -ms-grid-columns: (minmax(260px, 1fr))[auto-fill];
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.substances__item {
+  display: block;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background-color: #fff;
+  text-decoration: none;
+  color: #222;
+  -webkit-transition: border-color 0.2s, -webkit-box-shadow 0.2s, -webkit-transform 0.2s;
+  transition: border-color 0.2s, -webkit-box-shadow 0.2s, -webkit-transform 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s, -webkit-box-shadow 0.2s, -webkit-transform 0.2s;
+}
+
+.substances__item:hover {
+  border-color: #aaa;
+  -webkit-box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  -webkit-transform: translateY(-3px);
+          transform: translateY(-3px);
+}
+
+.substances__item h2 {
+  font-size: 1.25rem;
+  line-height: 1.35;
+  margin: 0 0 12px;
+}
+
+.substances__item p {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin: 0;
+  color: #555;
+}
+
+@media (max-width: 600px) {
+  .substances__list {
+    -ms-grid-columns: (minmax(180px, 1fr))[auto-fill];
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 15px;
+  }
+  .substances__item {
+    padding: 16px;
+  }
+  .substances__item h2 {
+    font-size: 1.1rem;
+  }
+}
+/*# sourceMappingURL=substances.css.map */

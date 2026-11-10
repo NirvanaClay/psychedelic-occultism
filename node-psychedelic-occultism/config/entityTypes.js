@@ -24,9 +24,16 @@ const entityConfig = {
 
   Experience: {
     model: require('../models/Experience'),
+    searchField: 'name',
+    displayField: 'name',
+    label: 'Experiences',
+  },
+
+  Report: {
+    model: require('../models/Report'),
     searchField: 'title',
     displayField: 'title',
-    label: 'Experiences',
+    label: 'Reports',
   },
 
   Spirituality: {
@@ -77,6 +84,13 @@ const entityConfig = {
     searchField: 'title',
     displayField: 'title',
     label: 'Webs',
+  },
+
+  Substance: {
+    model: require('../models/Substance'),
+    searchField: 'name',
+    displayField: 'name',
+    label: 'Substances',
   },
 };
 

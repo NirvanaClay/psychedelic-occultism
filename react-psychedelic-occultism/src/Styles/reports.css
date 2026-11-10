@@ -1,0 +1,19 @@
+#reports {
+  margin-top: 10px;
+}
+
+#reports h3 {
+  text-align: center;
+}
+
+#reports ul {
+  margin: auto;
+  padding-left: 0;
+  list-style: none;
+  text-align: center;
+}
+
+#reports ul h4 {
+  text-align: center;
+}
+/*# sourceMappingURL=reports.css.map */

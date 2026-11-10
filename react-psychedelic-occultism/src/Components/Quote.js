@@ -65,7 +65,7 @@ const Quote = () => {
       >
         Add to Web
       </AddToWebButton>
-      <Associations refModel="Quote" refId={quote._id} />
+      <Associations refModel="Quote" refId={quote._id} name={quote.text} />
     </div>
   );
 };

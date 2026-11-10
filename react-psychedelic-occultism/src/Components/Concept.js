@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import Associations from './Associations';
 import Definitions from './Definitions';
 import Interpretations from './Interpretations';
+import EntityAssociations from './EntityAssociations';
 
 import '../Styles/concept.scss';
 
@@ -13,6 +14,7 @@ const Concept = ({ user }) => {
   const [concept, setConcept] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [associationVersion, setAssociationVersion] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -70,27 +72,71 @@ const Concept = ({ user }) => {
       </header>
 
       <div className="concept__content">
-        <section className="concept__section">
-          <Definitions conceptId={concept._id} user={user} />
-        </section>
+        <div className="concept__grid">
+          <aside className="concept__column concept__column--left">
+            <section className="concept__section">
+              <Definitions conceptId={concept._id} user={user} />
+            </section>
 
-        <section className="concept__section">
-          <Interpretations
-            refModel="Concept"
-            refId={concept._id}
-            user={user}
-          />
-        </section>
+            <EntityAssociations
+              refModel="Concept"
+              refId={concept._id}
+              type="Concept"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+          </aside>
 
-        <section className="concept__section">
+          <div className="concept__column concept__column--center">
+            <section className="concept__section">
+              <Interpretations
+                refModel="Concept"
+                refId={concept._id}
+                user={user}
+              />
+            </section>
+
+            <EntityAssociations
+              refModel="Concept"
+              refId={concept._id}
+              type="Writing"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+          </div>
+
+          <aside className="concept__column concept__column--right">
+            <EntityAssociations
+              refModel="Concept"
+              refId={concept._id}
+              type="Report"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+
+            <EntityAssociations
+              refModel="Concept"
+              refId={concept._id}
+              type="Experience"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+          </aside>
+        </div>
+
+        <section className="concept__section concept__section--associations">
           <Associations
             refModel="Concept"
             refId={concept._id}
+            name={concept.name}
+            onAssociationChange={() =>
+              setAssociationVersion((version) => version + 1)
+            }
           />
         </section>
       </div>
     </main>
   );
-}
+};
 
 export default Concept;

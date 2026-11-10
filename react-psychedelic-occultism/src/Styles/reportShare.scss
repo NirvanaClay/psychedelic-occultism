@@ -1,4 +1,4 @@
-.share-experience {
+.share-report {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -36,7 +36,9 @@
         color: #495057;
       }
 
-      input, textarea, select {
+      input,
+      textarea,
+      select {
         width: 100%;
         padding: 0.75rem;
         font-size: 1rem;

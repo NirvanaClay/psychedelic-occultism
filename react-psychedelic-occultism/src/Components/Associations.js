@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import EntitySearch from './EntitySearch';
 import { getEntityUrl } from '../config/entityRoutes';
+import { useAssociation } from '../Context/AssociationContext';
 import '../Styles/associations.scss';
 
 const API_URL = 'http://localhost:3001/api';
 
-const Associations = ({ refModel, refId, isOwner = false }) => {
+const Associations = ({ refModel, refId, name, isOwner = false, refreshKey = 0, onAssociationChange }) => {
   const [associations, setAssociations] = useState([]);
   const [commonAssociations, setCommonAssociations] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -14,6 +15,13 @@ const Associations = ({ refModel, refId, isOwner = false }) => {
   const [error, setError] = useState('');
   const [showSearch, setShowSearch] = useState(false);
   const [associationMode, setAssociationMode] = useState('personal');
+  const { selectedEntity, selectEntity, clearSelection } = useAssociation();
+
+  const isCurrentEntitySelected =
+    selectedEntity?.refModel === refModel &&
+    String(selectedEntity?.refId) === String(refId);
+
+  const hasOtherSelection = selectedEntity && !isCurrentEntitySelected;
 
   const getHeaders = () => ({
     'Content-Type': 'application/json',
@@ -81,7 +89,7 @@ const Associations = ({ refModel, refId, isOwner = false }) => {
     fetchAssociations(controller.signal);
 
     return () => controller.abort();
-  }, [fetchAssociations]);
+  }, [fetchAssociations, refreshKey]);
 
   const getAssociatedEntity = (association) => {
     const isEntityA =
@@ -136,7 +144,16 @@ const handleAdd = async (entity, mode = associationMode) => {
     }
 
     await fetchAssociations();
+    onAssociationChange?.();
     setShowSearch(false);
+
+    if (
+      selectedEntity &&
+      entity.refModel === selectedEntity.refModel &&
+      String(entity.refId) === String(selectedEntity.refId)
+    ) {
+      clearSelection();
+    }
   } catch (err) {
     setError(err.message);
   } finally {
@@ -171,6 +188,7 @@ const handleAdd = async (entity, mode = associationMode) => {
       }
 
       await fetchAssociations();
+      onAssociationChange?.();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -194,9 +212,74 @@ const handleAdd = async (entity, mode = associationMode) => {
 
   return (
     <section className="associations">
+      {selectedEntity && (
+        <div className="associations__selection">
+          <span>
+            Selected: <strong>{selectedEntity.name || selectedEntity.refModel}</strong>
+          </span>
+
+          <button type="button" onClick={clearSelection}>
+            Clear Selection
+          </button>
+        </div>
+      )}
+
+      <div className="associations__selection-actions">
+        {!isCurrentEntitySelected && (
+          <button
+            type="button"
+            onClick={() =>
+              selectEntity({
+                refModel,
+                refId,
+                name,
+              })
+            }
+            disabled={!refId}
+          >
+            Select for Association
+          </button>
+        )}
+
+        {hasOtherSelection && (
+          <>
+            {isOwner && (
+              <div className="associations__mode">
+                <label>
+                  <input
+                    type="radio"
+                    name="selectedAssociationMode"
+                    checked={associationMode === 'personal'}
+                    onChange={() => setAssociationMode('personal')}
+                  />
+                  Personal association
+                </label>
+
+                <label>
+                  <input
+                    type="radio"
+                    name="selectedAssociationMode"
+                    checked={associationMode === 'inherent'}
+                    onChange={() => setAssociationMode('inherent')}
+                  />
+                  Inherent to this content
+                </label>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => handleAdd(selectedEntity)}
+              disabled={saving}
+            >
+              {saving ? 'Associating...' : 'Associate with Selected'}
+            </button>
+          </>
+        )}
+      </div>
+
       <div className="associations__header">
         <h2>Associations</h2>
-
         <button
           type="button"
           onClick={() => {
@@ -380,7 +463,7 @@ const handleAdd = async (entity, mode = associationMode) => {
 
                     <button
                       type="button"
-                      onClick={() => handleAdd(entity)}
+                      onClick={() => handleAdd(entity, 'personal')}
                       disabled={saving || associated}
                     >
                       {associated ? 'Associated' : 'Associate'}

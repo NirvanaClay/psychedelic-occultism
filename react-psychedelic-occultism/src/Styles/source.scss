@@ -4,16 +4,143 @@
   align-items: center;
   padding: 20px;
   max-width: 600px;
-  margin: 20px auto 200px auto;
+  margin: 20px auto 200px;
+  color: #e8e8e8;
 
   h1 {
+    margin: 0 0 15px;
     font-size: 2rem;
-    margin-bottom: 15px;
+    line-height: 1.25;
     text-align: center;
+    color: #f5f5f5;
   }
 
+  // Authors / People
+  .source-authors {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 28px;
+    text-align: center;
+
+    h2 {
+      margin: 0 0 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #aaa;
+    }
+
+    > p {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      line-height: 1.5;
+      color: #e8e8e8;
+    }
+
+    a {
+      color: #a9c9ff;
+      text-decoration: none;
+      font-weight: 500;
+
+      &:hover {
+        color: #d0e2ff;
+        text-decoration: underline;
+      }
+    }
+
+    > button {
+      padding: 7px 14px;
+      border: 1px solid #555;
+      border-radius: 6px;
+      background: #292929;
+      color: #e8e8e8;
+      font: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+
+      &:hover:not(:disabled) {
+        background: #383838;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    // Inline author search
+    .source-author-search {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 16px;
+      padding: 20px;
+      border: 1px solid #444;
+      border-radius: 10px;
+      background: #242424;
+      text-align: left;
+
+      h3 {
+        margin: 0 0 16px;
+        font-size: 1rem;
+        font-weight: 600;
+        color: #f0f0f0;
+      }
+
+      .entity-search {
+        width: 100%;
+      }
+
+      > p {
+        margin: 12px 0;
+        font-size: 0.9rem;
+        color: #bbb;
+      }
+
+      > button {
+        display: block;
+        margin: 16px 0 0 auto;
+        padding: 8px 14px;
+        border: 1px solid #555;
+        border-radius: 6px;
+        background: #303030;
+        color: #e8e8e8;
+        font: inherit;
+        font-size: 0.9rem;
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+          background: #404040;
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+    }
+
+    // Author errors
+    .source-author-error {
+      width: 100%;
+      box-sizing: border-box;
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      border: 1px solid #91433d;
+      border-radius: 6px;
+      background: #382421;
+      color: #ffb8af;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+  }
+
+  // Source image
   .source-image {
     width: 150px;
+    max-width: 100%;
     height: auto;
     border-radius: 4px;
     margin-bottom: 15px;
@@ -21,9 +148,12 @@
 
   // Source description
   .source-description {
+    width: 100%;
     font-size: 1rem;
     line-height: 1.6;
     text-align: justify;
+    overflow-wrap: anywhere;
+    color: #e0e0e0;
   }
 
   // Add Quote form
@@ -35,13 +165,15 @@
     margin: 30px 0;
     padding: 20px;
     box-sizing: border-box;
-    border: 1px solid #ddd;
+    border: 1px solid #555;
     border-radius: 8px;
+    background: #242424;
 
     h3 {
       margin: 0 0 5px;
       font-size: 1.2rem;
       text-align: center;
+      color: #f0f0f0;
     }
 
     textarea,
@@ -49,13 +181,19 @@
       width: 100%;
       padding: 10px 12px;
       box-sizing: border-box;
-      border: 1px solid #ccc;
+      border: 1px solid #555;
       border-radius: 5px;
+      background: #303030;
+      color: #f5f5f5;
       font: inherit;
+
+      &::placeholder {
+        color: #aaa;
+      }
 
       &:focus {
         outline: none;
-        border-color: #777;
+        border-color: #91b8f5;
       }
     }
 
@@ -68,16 +206,16 @@
     button {
       align-self: center;
       padding: 10px 24px;
-      border: 1px solid #ccc;
+      border: 1px solid #555;
       border-radius: 5px;
-      background: #f5f5f5;
-      color: #222;
+      background: #303030;
+      color: #e8e8e8;
       font: inherit;
       cursor: pointer;
       transition: background-color 0.2s;
 
       &:hover:not(:disabled) {
-        background: #e5e5e5;
+        background: #404040;
       }
 
       &:disabled {
@@ -88,9 +226,28 @@
 
     .error {
       margin: 0;
-      color: #c0392b;
+      color: #ffb8af;
       font-size: 0.9rem;
       text-align: center;
+    }
+  }
+
+  // Responsive adjustments
+  @media (max-width: 600px) {
+    padding: 16px;
+
+    h1 {
+      font-size: 1.75rem;
+    }
+
+    .source-authors {
+      .source-author-search {
+        padding: 14px;
+      }
+    }
+
+    .add-quote {
+      padding: 16px;
     }
   }
 }

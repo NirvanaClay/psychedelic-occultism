@@ -1,15 +1,48 @@
-#experiences{
-  margin-top: 10px;
-  h3{
+.experiences {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 20px;
+
+  h1 {
     text-align: center;
   }
-  ul{
-    margin: auto;
-    padding-left: 0;
-    list-style: none;
+
+  &__intro {
     text-align: center;
-    h4{
-      text-align: center;
+    margin-bottom: 25px;
+    line-height: 1.6;
+  }
+
+  &__search {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin-bottom: 25px;
+    font-size: 1rem;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  &__item {
+    display: block;
+    padding: 20px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    text-decoration: none;
+    color: inherit;
+
+    h2 {
+      margin: 0 0 10px;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.5;
     }
   }
 }

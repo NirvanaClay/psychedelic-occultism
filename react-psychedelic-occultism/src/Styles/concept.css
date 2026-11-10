@@ -1,13 +1,14 @@
 .concept {
-  max-width: 1000px;
+  max-width: 1500px;
   margin: 40px auto 100px;
   padding: 0 24px;
 }
 
 .concept__header {
-  padding: 40px 0 36px;
+  padding: 32px 0 36px;
   margin-bottom: 32px;
   border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  text-align: center;
 }
 
 .concept__header h1 {
@@ -29,10 +30,11 @@
 
 .concept__summary {
   max-width: 750px;
+  margin: 0 auto;
   font-size: 1.15rem;
   line-height: 1.8;
+  text-align: center;
   opacity: 0.85;
-  margin: 0;
 }
 
 .concept__content {
@@ -43,28 +45,83 @@
   -webkit-box-direction: normal;
       -ms-flex-direction: column;
           flex-direction: column;
-  gap: 28px;
+  gap: 32px;
+}
+
+.concept__grid {
+  display: -ms-grid;
+  display: grid;
+  -ms-grid-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 20px;
+  -webkit-box-align: start;
+      -ms-flex-align: start;
+          align-items: start;
+}
+
+.concept__column {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 20px;
+  min-width: 0;
 }
 
 .concept__section {
-  padding: 28px 32px;
+  min-width: 0;
+  padding: 24px;
   border: 1px solid rgba(128, 128, 128, 0.2);
   border-radius: 12px;
   background: rgba(128, 128, 128, 0.035);
 }
 
 .concept__section h2 {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   margin: 0 0 20px;
 }
 
-@media (max-width: 600px) {
+.concept__section--associations {
+  margin-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .concept__grid {
+    -ms-grid-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+  .concept__column--right {
+    grid-column: 1 / -1;
+    display: -ms-grid;
+    display: grid;
+    -ms-grid-columns: (minmax(0, 1fr))[2];
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    -webkit-box-align: start;
+        -ms-flex-align: start;
+            align-items: start;
+  }
+}
+
+@media (max-width: 700px) {
   .concept {
     margin-top: 16px;
     padding: 0 16px;
   }
   .concept__header {
     padding: 24px 0;
+  }
+  .concept__grid {
+    -ms-grid-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
+  }
+  .concept__column--right {
+    grid-column: auto;
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
   }
   .concept__section {
     padding: 20px 16px;

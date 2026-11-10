@@ -68,6 +68,108 @@
   line-height: 1.7;
 }
 
+#create-writing .entity-section {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 12px;
+}
+
+#create-writing .entity-section h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+#create-writing .entity-section p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+#create-writing .entity-section .selected-entities {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+  gap: 8px;
+}
+
+#create-writing .entity-section .selected-entity {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+  background: #f5f5f5;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+#create-writing .entity-section .selected-entity button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #777;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#create-writing .entity-section .selected-entity button:hover {
+  color: #b42318;
+}
+
+#create-writing .entity-section .selected-entity button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#create-writing .entity-section .add-entity,
+#create-writing .entity-section .close-search {
+  -ms-flex-item-align: start;
+      align-self: flex-start;
+  padding: 8px 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: #f8f9fa;
+  color: #333;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+#create-writing .entity-section .add-entity:hover:not(:disabled),
+#create-writing .entity-section .close-search:hover:not(:disabled) {
+  background: #e9edf2;
+}
+
+#create-writing .entity-section .add-entity:disabled,
+#create-writing .entity-section .close-search:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#create-writing .entity-section .entity-search-container {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 12px;
+}
+
 #create-writing .form-actions {
   display: -webkit-box;
   display: -ms-flexbox;

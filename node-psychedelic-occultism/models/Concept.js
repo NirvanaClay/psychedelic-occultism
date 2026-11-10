@@ -29,6 +29,15 @@ const ConceptSchema = new Schema(
   }
 );
 
+// Prevent duplicate names regardless of capitalization.
+ConceptSchema.index(
+  { name: 1 },
+  {
+    unique: true,
+    collation: { locale: 'en', strength: 2 },
+  }
+);
+
 generateSlug(ConceptSchema);
 
 module.exports = mongoose.model('Concept', ConceptSchema);

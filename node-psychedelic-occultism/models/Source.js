@@ -39,15 +39,6 @@ const SourceSchema = new Schema({
     ref: 'Person',
   }],
 
-  // quotes: [{
-  //   type: mongoose.Schema.Types.ObjectId,
-  //   ref: 'Quote',
-  // }],
-  // spiritualities: [{
-  //   type: mongoose.Schema.Types.ObjectId,
-  //   ref: 'Spirituality',    
-  // }],
-
   publicationDate: Date,
   
   tags: [
@@ -70,7 +61,7 @@ const SourceSchema = new Schema({
   ],
 });
 
-generateSlug(SourceSchema);
+generateSlug(SourceSchema, 'title');
 
 const Source = mongoose.model('Source', SourceSchema);
 

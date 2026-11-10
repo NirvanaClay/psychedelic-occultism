@@ -1,4 +1,4 @@
-.share-experience {
+.share-report {
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
@@ -16,20 +16,20 @@
           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-.share-experience h1 {
+.share-report h1 {
   font-size: 2rem;
   margin-bottom: 1.5rem;
   color: #343a40;
 }
 
-.share-experience .form-error {
+.share-report .form-error {
   margin: 0 0 1rem;
   color: #b00020;
   font-size: 0.95rem;
   font-weight: 500;
 }
 
-.share-experience form {
+.share-report form {
   width: 100%;
   max-width: 600px;
   display: -webkit-box;
@@ -41,18 +41,20 @@
           flex-direction: column;
 }
 
-.share-experience form .form-group {
+.share-report form .form-group {
   margin-bottom: 1.5rem;
 }
 
-.share-experience form .form-group label {
+.share-report form .form-group label {
   display: block;
   font-weight: bold;
   margin-bottom: 0.5rem;
   color: #495057;
 }
 
-.share-experience form .form-group input, .share-experience form .form-group textarea, .share-experience form .form-group select {
+.share-report form .form-group input,
+.share-report form .form-group textarea,
+.share-report form .form-group select {
   width: 100%;
   padding: 0.75rem;
   font-size: 1rem;
@@ -62,29 +64,31 @@
   transition: border-color 0.2s;
 }
 
-.share-experience form .form-group input:focus, .share-experience form .form-group textarea:focus, .share-experience form .form-group select:focus {
+.share-report form .form-group input:focus,
+.share-report form .form-group textarea:focus,
+.share-report form .form-group select:focus {
   border-color: #007bff;
   outline: none;
 }
 
-.share-experience form .form-group textarea {
+.share-report form .form-group textarea {
   resize: vertical;
 }
 
-.share-experience form .tags-input {
+.share-report form .tags-input {
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
   gap: 0.5rem;
 }
 
-.share-experience form .tags-input input {
+.share-report form .tags-input input {
   -webkit-box-flex: 1;
       -ms-flex: 1;
           flex: 1;
 }
 
-.share-experience form .tags-input button {
+.share-report form .tags-input button {
   padding: 0.5rem 1rem;
   background-color: #007bff;
   color: #fff;
@@ -95,11 +99,11 @@
   transition: background-color 0.2s;
 }
 
-.share-experience form .tags-input button:hover {
+.share-report form .tags-input button:hover {
   background-color: #0056b3;
 }
 
-.share-experience form .tags-list {
+.share-report form .tags-list {
   margin-top: 0.5rem;
   display: -webkit-box;
   display: -ms-flexbox;
@@ -109,7 +113,7 @@
   gap: 0.5rem;
 }
 
-.share-experience form .tags-list .tag {
+.share-report form .tags-list .tag {
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
@@ -123,7 +127,7 @@
   color: #495057;
 }
 
-.share-experience form .tags-list .tag button {
+.share-report form .tags-list .tag button {
   background: none;
   border: none;
   color: #dc3545;
@@ -132,11 +136,11 @@
   font-size: 0.875rem;
 }
 
-.share-experience form .tags-list .tag button:hover {
+.share-report form .tags-list .tag button:hover {
   color: #a71d2a;
 }
 
-.share-experience form button[type="submit"] {
+.share-report form button[type="submit"] {
   -ms-flex-item-align: end;
       align-self: flex-end;
   padding: 0.75rem 1.5rem;
@@ -150,7 +154,7 @@
   transition: background-color 0.2s;
 }
 
-.share-experience form button[type="submit"]:hover {
+.share-report form button[type="submit"]:hover {
   background-color: #218838;
 }
-/*# sourceMappingURL=experienceShare.css.map */
+/*# sourceMappingURL=reportShare.css.map */

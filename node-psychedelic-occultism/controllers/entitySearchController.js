@@ -2,9 +2,8 @@ const express = require('express');
 const router = express.Router();
 
 const entityTypes = require('../config/entityTypes');
-const protect = require('../middleware/authMiddleware');
 
-router.get('/types', protect, (req, res) => {
+router.get('/types', (req, res) => {
   const types = Object.entries(entityTypes).map(([value, config]) => ({
     value,
     label: config.label,
@@ -13,7 +12,7 @@ router.get('/types', protect, (req, res) => {
   res.json({ types });
 });
 
-router.get('/', protect, async (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const { q = '', type = '' } = req.query;
 
@@ -48,9 +47,9 @@ router.get('/', protect, async (req, res) => {
           })),
         };
 
-        // Until more detailed visibility rules are implemented,
-        // only public Experiences should be discoverable.
-        if (modelName === 'Experience') {
+        // Reports are user-authored accounts with visibility settings.
+        // Experiences are reusable phenomena and have no visibility field.
+        if (modelName === 'Report') {
           query.visibility = 'Public';
         }
 

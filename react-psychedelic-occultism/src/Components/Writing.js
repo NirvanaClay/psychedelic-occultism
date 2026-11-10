@@ -1,20 +1,35 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useParams, useLocation } from 'react-router-dom';
+
 import Associations from './Associations';
+import ContentEntities from './ContentEntities';
+import EntityAssociations from './EntityAssociations';
+
 import '../Styles/writing.scss';
 
 const Writing = ({ user }) => {
   const { id } = useParams();
+  const location = useLocation();
+
+  const associationWarning = location.state?.associationWarning;
 
   const [writing, setWriting] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [associationVersion, setAssociationVersion] = useState(0);
 
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchWriting = async () => {
+      setLoading(true);
+      setError('');
+      setWriting(null);
+
       try {
         const response = await fetch(
-          `http://localhost:3001/api/writings/${id}`
+          `http://localhost:3001/api/writings/${encodeURIComponent(id)}`,
+          { signal: controller.signal }
         );
 
         if (!response.ok) {
@@ -22,16 +37,25 @@ const Writing = ({ user }) => {
         }
 
         const data = await response.json();
-        setWriting(data);
+
+        if (!controller.signal.aborted) {
+          setWriting(data);
+        }
       } catch (err) {
-        console.error('Error fetching writing:', err);
-        setError(err.message);
+        if (err.name !== 'AbortError') {
+          console.error('Error fetching writing:', err);
+          setError(err.message);
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     };
 
     fetchWriting();
+
+    return () => controller.abort();
   }, [id]);
 
   if (loading) {
@@ -46,6 +70,15 @@ const Writing = ({ user }) => {
     return <div id="writing">Writing not found.</div>;
   }
 
+  const isOwner =
+    !!user &&
+    String(user._id) ===
+      String(writing.createdBy?._id || writing.createdBy);
+
+  const handleAssociationChange = () => {
+    setAssociationVersion((version) => version + 1);
+  };
+
   return (
     <article id="writing">
       <Link to="/writings" className="back-link">
@@ -53,6 +86,10 @@ const Writing = ({ user }) => {
       </Link>
 
       <header className="writing-header">
+        <span className="writing-eyebrow">
+          Explore / Writing
+        </span>
+
         {writing.title && <h1>{writing.title}</h1>}
 
         <div className="writing-meta">
@@ -60,26 +97,95 @@ const Writing = ({ user }) => {
             By {writing.createdBy?.username || 'Unknown author'}
           </span>
 
-          <span>
-            {new Date(writing.createdAt).toLocaleDateString()}
-          </span>
+          {writing.createdAt && (
+            <span>
+              {new Date(writing.createdAt).toLocaleDateString()}
+            </span>
+          )}
         </div>
       </header>
 
-      <div className="writing-content">
-        {writing.content}
+      {associationWarning && (
+        <p className="association-warning" role="alert">
+          {associationWarning}
+        </p>
+      )}
+
+      <div className="writing-layout">
+        <div className="writing-grid">
+          <aside className="writing-column writing-column--left">
+            <EntityAssociations
+              refModel="Writing"
+              refId={writing._id}
+              type="Concept"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+
+            <EntityAssociations
+              refModel="Writing"
+              refId={writing._id}
+              type="Experience"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+          </aside>
+
+          <div className="writing-column writing-column--center">
+            <section className="writing-section writing-section--content">
+              <div className="writing-content">
+                {writing.content}
+              </div>
+            </section>
+          </div>
+
+          <aside className="writing-column writing-column--right">
+            <EntityAssociations
+              refModel="Writing"
+              refId={writing._id}
+              type="Source"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+
+            <EntityAssociations
+              refModel="Writing"
+              refId={writing._id}
+              type="Person"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+
+            <EntityAssociations
+              refModel="Writing"
+              refId={writing._id}
+              type="Report"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+          </aside>
+        </div>
+
+        <section className="writing-section writing-section--associations">
+          <ContentEntities
+            refModel="Writing"
+            refId={writing._id}
+            isOwner={isOwner}
+            onAssociationChange={handleAssociationChange}
+          />
+        </section>
+
+        <section className="writing-section writing-section--associations">
+          <Associations
+            refModel="Writing"
+            refId={writing._id}
+            isOwner={isOwner}
+            refreshKey={associationVersion}
+          />
+        </section>
       </div>
-      <Associations
-        refModel="Writing"
-        refId={writing._id}
-        isOwner={
-          !!user &&
-          String(user._id) === String(writing.createdBy?._id)
-        }
-      />
     </article>
   );
 };
 
 export default Writing;
-

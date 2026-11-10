@@ -16,6 +16,11 @@ const entityDefinitions = {
 
   Experience: {
     interpretable: true,
+    inherentAssociations: false,
+  },
+
+  Report: {
+    interpretable: true,
     inherentAssociations: true,
   },
 
@@ -51,6 +56,11 @@ const entityDefinitions = {
 
   Web: {
     interpretable: true,
+    inherentAssociations: false,
+  },
+
+  Substance: {
+    interpretable: false,
     inherentAssociations: false,
   },
 };

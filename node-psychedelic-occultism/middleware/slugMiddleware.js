@@ -7,8 +7,8 @@ const slugify = (name) => {
 };
 
 const generateSlug = function (schema, fieldName = 'name', slugField = 'slug') {
-  schema.pre('save', function (next) {
-    if (this.isModified(fieldName)) {
+  schema.pre('validate', function (next) {
+    if (this.isModified(fieldName) || !this[slugField]) {
       this[slugField] = slugify(this[fieldName]);
     }
     next();

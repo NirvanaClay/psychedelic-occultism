@@ -1,8 +1,10 @@
+
 const express = require('express');
 const router = express.Router();
 
 const Source = require('../models/Source');
 const Quote = require('../models/Quote');
+const protect = require('../middleware/authMiddleware');
 
 // Get all sources
 router.get('/all', async (req, res) => {
@@ -19,11 +21,12 @@ router.get('/all', async (req, res) => {
 router.get('/:id', async (req, res) => {
   try {
     const source = await Source.findById(req.params.id)
-    .populate('people')
-    // .populate('spiritualities');
+      .populate('people');
 
     if (!source) {
-      return res.status(404).json({ error: 'Source not found' });
+      return res.status(404).json({
+        error: 'Source not found',
+      });
     }
 
     res.json(source);
@@ -39,7 +42,9 @@ router.get('/:id/quotes', async (req, res) => {
     const source = await Source.findById(req.params.id);
 
     if (!source) {
-      return res.status(404).json({ error: 'Source not found' });
+      return res.status(404).json({
+        error: 'Source not found',
+      });
     }
 
     const quotes = await Quote.find({
@@ -55,8 +60,7 @@ router.get('/:id/quotes', async (req, res) => {
   }
 });
 
-
-
+// Add a quote to a source
 router.post('/:id/quotes', async (req, res) => {
   try {
     const { text, reference } = req.body;
@@ -78,7 +82,9 @@ router.post('/:id/quotes', async (req, res) => {
     const quote = await Quote.create({
       text: text.trim(),
       source: source._id,
-      ...(source.people?.length && { person: source.people[0] }),
+      ...(source.people?.length && {
+        person: source.people[0],
+      }),
       ...(reference && { reference }),
     });
 
@@ -95,18 +101,88 @@ router.post('/:id/quotes', async (req, res) => {
   }
 });
 
-
-
 // Add a new source
-router.post('/', async (req, res) => {
+router.post('/', protect, async (req, res) => {
   try {
-    const newSource = new Source(req.body);
-    const savedSource = await newSource.save();
+    const {
+      title,
+      type,
+      description,
+      image,
+      people,
+      publicationDate,
+    } = req.body;
 
-    res.status(201).json(savedSource);
+    if (typeof title !== 'string' || !title.trim()) {
+      return res.status(400).json({
+        error: 'Source title is required.',
+      });
+    }
+
+    const validTypes = [
+      'Book',
+      'Sacred Text',
+      'Article',
+      'Website',
+      'Talk',
+      'Podcast',
+      'Video',
+      'Other',
+    ];
+
+    if (!validTypes.includes(type)) {
+      return res.status(400).json({
+        error: 'Invalid source type.',
+      });
+    }
+
+    const cleanTitle = title.trim();
+
+    const escapedTitle = cleanTitle.replace(
+      /[.*+?^${}()|[\]\\]/g,
+      '\\$&'
+    );
+
+    const existingSource = await Source.findOne({
+      title: {
+        $regex: `^${escapedTitle}$`,
+        $options: 'i',
+      },
+      type,
+    });
+
+    if (existingSource) {
+      return res.status(409).json({
+        error:
+          'A source with this title and type already exists.',
+        existingEntity: existingSource,
+      });
+    }
+
+    const source = await Source.create({
+      title: cleanTitle,
+      type,
+      ...(typeof description === 'string' && {
+        description: description.trim(),
+      }),
+      ...(typeof image === 'string' && { image }),
+      ...(Array.isArray(people) && { people }),
+      ...(publicationDate && { publicationDate }),
+    });
+
+    res.status(201).json(source);
   } catch (error) {
     console.error('Error creating source:', error);
-    res.status(400).json({ error: 'Failed to create source' });
+
+    if (error.code === 11000) {
+      return res.status(409).json({
+        error: 'A source with this slug already exists.',
+      });
+    }
+
+    res.status(400).json({
+      error: 'Failed to create source',
+    });
   }
 });
 
@@ -123,29 +199,41 @@ router.put('/:id', async (req, res) => {
     );
 
     if (!updatedSource) {
-      return res.status(404).json({ error: 'Source not found' });
+      return res.status(404).json({
+        error: 'Source not found',
+      });
     }
 
     res.json(updatedSource);
   } catch (error) {
     console.error('Error updating source:', error);
-    res.status(400).json({ error: 'Failed to update source' });
+    res.status(400).json({
+      error: 'Failed to update source',
+    });
   }
 });
 
 // Delete a source
 router.delete('/:id', async (req, res) => {
   try {
-    const deletedSource = await Source.findByIdAndDelete(req.params.id);
+    const deletedSource = await Source.findByIdAndDelete(
+      req.params.id
+    );
 
     if (!deletedSource) {
-      return res.status(404).json({ error: 'Source not found' });
+      return res.status(404).json({
+        error: 'Source not found',
+      });
     }
 
-    res.json({ message: 'Source deleted successfully' });
+    res.json({
+      message: 'Source deleted successfully',
+    });
   } catch (error) {
     console.error('Error deleting source:', error);
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({
+      error: 'Server error',
+    });
   }
 });
 

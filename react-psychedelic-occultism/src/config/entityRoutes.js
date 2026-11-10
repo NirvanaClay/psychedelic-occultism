@@ -15,7 +15,12 @@ const entityRoutes = {
   },
 
   Experience: {
-    path: (entity) => `/experiences/${entity.refId}`,
+    path: (entity) => `/experiences/${entity.slug}`,
+    identifier: 'slug',
+  },
+
+  Report: {
+    path: (entity) => `/reports/${entity.refId}`,
     identifier: 'refId',
   },
 

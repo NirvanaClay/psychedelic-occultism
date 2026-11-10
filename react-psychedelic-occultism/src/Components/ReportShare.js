@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import '../Styles/experienceShare.css';
+import '../Styles/reportShare.scss';
 
-const ShareExperience = () => {
+const ShareReport = () => {
   const navigate = useNavigate();
 
   const [title, setTitle] = useState('');
@@ -12,7 +12,7 @@ const ShareExperience = () => {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const experienceTypes = [
+  const reportTypes = [
     'Dream',
     'Psychedelic',
     'Meditation',
@@ -31,11 +31,11 @@ const ShareExperience = () => {
       const token = localStorage.getItem('token');
 
       if (!token) {
-        throw new Error('You must be logged in to share an experience.');
+        throw new Error('You must be logged in to share a report.');
       }
 
       const response = await fetch(
-        'http://localhost:3001/api/experiences',
+        'http://localhost:3001/api/reports',
         {
           method: 'POST',
           headers: {
@@ -54,13 +54,13 @@ const ShareExperience = () => {
 
       if (!response.ok) {
         throw new Error(
-          data.error || 'Failed to share experience'
+          data.error || 'Failed to share report'
         );
       }
 
-      navigate(`/experiences/${data._id}`);
+      navigate(`/reports/${data._id}`);
     } catch (error) {
-      console.error('Error sharing experience:', error);
+      console.error('Error sharing report:', error);
       setError(error.message);
     } finally {
       setSubmitting(false);
@@ -68,8 +68,8 @@ const ShareExperience = () => {
   };
 
   return (
-    <div className="share-experience">
-      <h1>Share Your Experience</h1>
+    <div className="share-report">
+      <h1>Share Your Report</h1>
 
       <form onSubmit={handleSubmit}>
         <div className="form-group">
@@ -86,14 +86,14 @@ const ShareExperience = () => {
         </div>
 
         <div className="form-group">
-          <label htmlFor="type">Experience Type</label>
+          <label htmlFor="type">Report Type</label>
 
           <select
             id="type"
             value={type}
             onChange={(e) => setType(e.target.value)}
           >
-            {experienceTypes.map((option) => (
+            {reportTypes.map((option) => (
               <option key={option} value={option}>
                 {option}
               </option>
@@ -121,11 +121,11 @@ const ShareExperience = () => {
         )}
 
         <button type="submit" disabled={submitting}>
-          {submitting ? 'Sharing...' : 'Share Experience'}
+          {submitting ? 'Sharing...' : 'Share Report'}
         </button>
       </form>
     </div>
   );
 };
 
-export default ShareExperience;
+export default ShareReport;

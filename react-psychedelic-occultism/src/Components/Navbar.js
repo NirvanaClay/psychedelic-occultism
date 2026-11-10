@@ -43,6 +43,7 @@ const NavBar = ({ isLoggedIn, setIsLoggedIn, user, setUser }) => {
               <li><Link to="/concepts">Concepts</Link></li>
               <li><Link to="/techniques">Techniques</Link></li>
               <li><Link to="/experiences">Experiences</Link></li>
+              <li><Link to="/substances">Substances</Link></li>
               <li><Link to="/writings">Writings</Link></li>
               <li><Link to="/webs">Webs</Link></li>
             </ul>
