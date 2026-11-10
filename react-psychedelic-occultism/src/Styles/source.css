@@ -1,4 +1,13 @@
 #source {
+  max-width: 1500px;
+  margin: 20px auto 200px;
+  padding: 20px;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  color: #e8e8e8;
+}
+
+#source .source-header {
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
@@ -9,21 +18,40 @@
   -webkit-box-align: center;
       -ms-flex-align: center;
           align-items: center;
-  padding: 20px;
-  max-width: 600px;
-  margin: 20px auto 200px;
-  color: #e8e8e8;
+  margin-bottom: 36px;
+  text-align: center;
 }
 
-#source h1 {
-  margin: 0 0 15px;
+#source .source-header .source-eyebrow {
+  margin-bottom: 10px;
+  color: #aaa;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+#source .source-header h1 {
+  margin: 0 0 12px;
+  color: #f5f5f5;
   font-size: 2rem;
   line-height: 1.25;
-  text-align: center;
-  color: #f5f5f5;
 }
 
-#source .source-authors {
+#source .source-header .source-meta {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: #aaa;
+  font-size: 0.9rem;
+}
+
+#source .source-header .source-authors {
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
@@ -35,37 +63,36 @@
       -ms-flex-align: center;
           align-items: center;
   width: 100%;
-  margin-bottom: 28px;
-  text-align: center;
+  max-width: 500px;
 }
 
-#source .source-authors h2 {
+#source .source-header .source-authors h2 {
   margin: 0 0 8px;
+  color: #aaa;
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.04em;
-  color: #aaa;
 }
 
-#source .source-authors > p {
+#source .source-header .source-authors > p {
   margin: 0 0 12px;
+  color: #e8e8e8;
   font-size: 1.1rem;
   line-height: 1.5;
-  color: #e8e8e8;
 }
 
-#source .source-authors a {
+#source .source-header .source-authors a {
   color: #a9c9ff;
   text-decoration: none;
   font-weight: 500;
 }
 
-#source .source-authors a:hover {
+#source .source-header .source-authors a:hover {
   color: #d0e2ff;
   text-decoration: underline;
 }
 
-#source .source-authors > button {
+#source .source-header .source-authors > button {
   padding: 7px 14px;
   border: 1px solid #555;
   border-radius: 6px;
@@ -74,20 +101,18 @@
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
-  -webkit-transition: background-color 0.2s;
-  transition: background-color 0.2s;
 }
 
-#source .source-authors > button:hover:not(:disabled) {
+#source .source-header .source-authors > button:hover:not(:disabled) {
   background: #383838;
 }
 
-#source .source-authors > button:disabled {
+#source .source-header .source-authors > button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-#source .source-authors .source-author-search {
+#source .source-header .source-authors .source-author-search {
   width: 100%;
   -webkit-box-sizing: border-box;
           box-sizing: border-box;
@@ -99,24 +124,23 @@
   text-align: left;
 }
 
-#source .source-authors .source-author-search h3 {
+#source .source-header .source-authors .source-author-search h3 {
   margin: 0 0 16px;
-  font-size: 1rem;
-  font-weight: 600;
   color: #f0f0f0;
+  font-size: 1rem;
 }
 
-#source .source-authors .source-author-search .entity-search {
+#source .source-header .source-authors .source-author-search .entity-search {
   width: 100%;
 }
 
-#source .source-authors .source-author-search > p {
+#source .source-header .source-authors .source-author-search > p {
   margin: 12px 0;
-  font-size: 0.9rem;
   color: #bbb;
+  font-size: 0.9rem;
 }
 
-#source .source-authors .source-author-search > button {
+#source .source-header .source-authors .source-author-search > button {
   display: block;
   margin: 16px 0 0 auto;
   padding: 8px 14px;
@@ -125,20 +149,19 @@
   background: #303030;
   color: #e8e8e8;
   font: inherit;
-  font-size: 0.9rem;
   cursor: pointer;
 }
 
-#source .source-authors .source-author-search > button:hover:not(:disabled) {
+#source .source-header .source-authors .source-author-search > button:hover:not(:disabled) {
   background: #404040;
 }
 
-#source .source-authors .source-author-search > button:disabled {
+#source .source-header .source-authors .source-author-search > button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-#source .source-authors .source-author-error {
+#source .source-header .source-authors .source-author-error {
   width: 100%;
   -webkit-box-sizing: border-box;
           box-sizing: border-box;
@@ -152,24 +175,88 @@
   text-align: center;
 }
 
-#source .source-image {
+#source .source-layout {
+  width: 100%;
+}
+
+#source .source-layout .source-grid {
+  display: -ms-grid;
+  display: grid;
+  -ms-grid-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+  -webkit-box-align: start;
+      -ms-flex-align: start;
+          align-items: start;
+  gap: 24px;
+}
+
+#source .source-layout .source-grid .source-column {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+#source .source-layout .source-grid .source-column--left .entity-associations, #source .source-layout .source-grid .source-column--right .entity-associations {
+  width: 100%;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+}
+
+#source .source-layout .source-grid .source-column--center .source-section {
+  width: 100%;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  padding: 24px;
+  border: 1px solid #444;
+  border-radius: 10px;
+  background: #242424;
+}
+
+#source .source-layout .source-grid .source-column--center .source-section--details {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  gap: 20px;
+}
+
+#source .source-layout .source-grid .source-column--center .source-section--details .source-image {
   width: 150px;
   max-width: 100%;
   height: auto;
   border-radius: 4px;
-  margin-bottom: 15px;
 }
 
-#source .source-description {
+#source .source-layout .source-grid .source-column--center .source-section--details .source-description {
   width: 100%;
+  margin: 0;
+  color: #e0e0e0;
   font-size: 1rem;
   line-height: 1.6;
   text-align: justify;
   overflow-wrap: anywhere;
-  color: #e0e0e0;
 }
 
-#source .add-quote {
+#source .source-layout .source-grid .source-column--center .source-section--quotes h2 {
+  margin: 0 0 20px;
+  color: #f5f5f5;
+  font-size: 1.35rem;
+  text-align: center;
+}
+
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote {
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
@@ -179,28 +266,28 @@
           flex-direction: column;
   gap: 12px;
   width: 100%;
-  margin: 30px 0;
-  padding: 20px;
   -webkit-box-sizing: border-box;
           box-sizing: border-box;
+  margin: 30px 0 0;
+  padding: 20px;
   border: 1px solid #555;
   border-radius: 8px;
-  background: #242424;
+  background: #292929;
 }
 
-#source .add-quote h3 {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote h3 {
   margin: 0 0 5px;
+  color: #f0f0f0;
   font-size: 1.2rem;
   text-align: center;
-  color: #f0f0f0;
 }
 
-#source .add-quote textarea,
-#source .add-quote input {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote textarea,
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote input {
   width: 100%;
-  padding: 10px 12px;
   -webkit-box-sizing: border-box;
           box-sizing: border-box;
+  padding: 10px 12px;
   border: 1px solid #555;
   border-radius: 5px;
   background: #303030;
@@ -208,39 +295,39 @@
   font: inherit;
 }
 
-#source .add-quote textarea::-webkit-input-placeholder,
-#source .add-quote input::-webkit-input-placeholder {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote textarea::-webkit-input-placeholder,
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote input::-webkit-input-placeholder {
   color: #aaa;
 }
 
-#source .add-quote textarea:-ms-input-placeholder,
-#source .add-quote input:-ms-input-placeholder {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote textarea:-ms-input-placeholder,
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote input:-ms-input-placeholder {
   color: #aaa;
 }
 
-#source .add-quote textarea::-ms-input-placeholder,
-#source .add-quote input::-ms-input-placeholder {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote textarea::-ms-input-placeholder,
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote input::-ms-input-placeholder {
   color: #aaa;
 }
 
-#source .add-quote textarea::placeholder,
-#source .add-quote input::placeholder {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote textarea::placeholder,
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote input::placeholder {
   color: #aaa;
 }
 
-#source .add-quote textarea:focus,
-#source .add-quote input:focus {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote textarea:focus,
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote input:focus {
   outline: none;
   border-color: #91b8f5;
 }
 
-#source .add-quote textarea {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote textarea {
   min-height: 130px;
   resize: vertical;
   line-height: 1.5;
 }
 
-#source .add-quote button {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote button {
   -ms-flex-item-align: center;
       -ms-grid-row-align: center;
       align-self: center;
@@ -251,37 +338,65 @@
   color: #e8e8e8;
   font: inherit;
   cursor: pointer;
-  -webkit-transition: background-color 0.2s;
-  transition: background-color 0.2s;
 }
 
-#source .add-quote button:hover:not(:disabled) {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote button:hover:not(:disabled) {
   background: #404040;
 }
 
-#source .add-quote button:disabled {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-#source .add-quote .error {
+#source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote .error {
   margin: 0;
   color: #ffb8af;
   font-size: 0.9rem;
   text-align: center;
 }
 
-@media (max-width: 600px) {
+#source .source-layout > .source-section--associations {
+  margin-top: 32px;
+}
+
+@media (max-width: 1100px) {
+  #source .source-layout .source-grid {
+    -ms-grid-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 20px;
+  }
+  #source .source-layout .source-grid .source-column--center {
+    -ms-grid-column: 2;
+    grid-column: 2;
+    -ms-grid-row: 1;
+    -ms-grid-row-span: 2;
+    grid-row: 1 / span 2;
+  }
+}
+
+@media (max-width: 700px) {
   #source {
     padding: 16px;
   }
-  #source h1 {
+  #source .source-header h1 {
     font-size: 1.75rem;
   }
-  #source .source-authors .source-author-search {
+  #source .source-header .source-authors .source-author-search {
     padding: 14px;
   }
-  #source .add-quote {
+  #source .source-layout .source-grid {
+    -ms-grid-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
+  }
+  #source .source-layout .source-grid .source-column--center {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  #source .source-layout .source-grid .source-column--center .source-section {
+    padding: 16px;
+  }
+  #source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote {
     padding: 16px;
   }
 }

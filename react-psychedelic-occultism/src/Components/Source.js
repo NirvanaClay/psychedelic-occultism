@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 
@@ -8,6 +7,7 @@ import Associations from './Associations';
 import AddQuote from './AddQuote';
 import QuoteList from './QuoteList';
 import EntitySearch from './EntitySearch';
+import EntityAssociations from './EntityAssociations';
 
 import '../Styles/source.scss';
 
@@ -24,6 +24,7 @@ const Source = () => {
   const [showAuthorSearch, setShowAuthorSearch] = useState(false);
   const [savingAuthor, setSavingAuthor] = useState(false);
   const [authorError, setAuthorError] = useState('');
+  const [associationVersion, setAssociationVersion] = useState(0);
 
   useEffect(() => {
     if (!sourceId) return;
@@ -47,9 +48,9 @@ const Source = () => {
 
         if (!sourceResponse.ok || !quotesResponse.ok) {
           throw new Error(
-            `Failed to fetch: ${
-              !sourceResponse.ok ? 'source data' : 'quotes'
-            }`
+            !sourceResponse.ok
+              ? 'Failed to fetch source data.'
+              : 'Failed to fetch quotes.'
           );
         }
 
@@ -86,9 +87,7 @@ const Source = () => {
 
     setAuthorError('');
 
-    const currentPeople = source.people || [];
-
-    const existingIds = currentPeople.map((person) =>
+    const existingIds = (source.people || []).map((person) =>
       String(person._id || person)
     );
 
@@ -108,26 +107,21 @@ const Source = () => {
         throw new Error('You must be logged in to add an author.');
       }
 
-      const response = await fetch(
-        `${API_URL}/sources/${sourceId}`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            people: [...existingIds, newPersonId],
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/sources/${sourceId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          people: [...existingIds, newPersonId],
+        }),
+      });
 
       if (!response.ok) {
         throw new Error('Failed to add author.');
       }
 
-      // Fetch the updated source so people are populated
-      // with their names and slugs.
       const updatedResponse = await fetch(
         `${API_URL}/sources/${sourceId}`
       );
@@ -140,6 +134,7 @@ const Source = () => {
 
       setSource(updatedSource);
       setShowAuthorSearch(false);
+      setAssociationVersion((version) => version + 1);
     } catch (err) {
       console.error('Error adding author:', err);
       setAuthorError(err.message);
@@ -149,117 +144,198 @@ const Source = () => {
   };
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div id="source">Loading source...</div>;
   }
 
   if (error) {
-    return <div>Error: {error}</div>;
+    return <div id="source">Error: {error}</div>;
   }
 
   if (!source) {
-    return <div>Source not found.</div>;
+    return <div id="source">Source not found.</div>;
   }
 
   const isBook = source.type === 'Book';
 
   return (
-    <div id="source">
-      <h1>{source.title}</h1>
+    <article id="source">
+      <header className="source-header">
+        <span className="source-eyebrow">
+          Explore / Source
+        </span>
 
-      <div className="source-authors">
-        <h2>{isBook ? 'Author' : 'People'}</h2>
+        <h1>{source.title}</h1>
 
-        {source.people?.length > 0 ? (
-          <p>
-            {source.people.map((person, index) => (
-              <React.Fragment key={person._id}>
-                {index > 0 && ', '}
-                <Link to={`/people/${person.slug}`}>
-                  {person.name}
-                </Link>
-              </React.Fragment>
-            ))}
-          </p>
-        ) : (
-          <p>No {isBook ? 'author' : 'people'} added yet.</p>
-        )}
+        <div className="source-meta">
+          <span>{source.type}</span>
+        </div>
 
-        {!showAuthorSearch ? (
-          <button
-            type="button"
-            onClick={() => {
-              setAuthorError('');
-              setShowAuthorSearch(true);
-            }}
-          >
-            + Add {isBook ? 'Author' : 'Person'}
-          </button>
-        ) : (
-          <div className="source-author-search">
-            <h3>
-              Find {isBook ? 'an Author' : 'a Person'}
-            </h3>
+        <div className="source-authors">
+          <h2>{isBook ? 'Author' : 'People'}</h2>
 
-            <EntitySearch
-              fixedType="Person"
-              onSelect={handleAddAuthor}
-            />
+          {source.people?.length > 0 ? (
+            <p>
+              {source.people.map((person, index) => (
+                <React.Fragment key={person._id}>
+                  {index > 0 && ', '}
+                  <Link to={`/people/${person.slug}`}>
+                    {person.name}
+                  </Link>
+                </React.Fragment>
+              ))}
+            </p>
+          ) : (
+            <p>
+              No {isBook ? 'author' : 'people'} added yet.
+            </p>
+          )}
 
-            {savingAuthor && <p>Saving...</p>}
-
+          {!showAuthorSearch ? (
             <button
               type="button"
               onClick={() => {
-                setShowAuthorSearch(false);
                 setAuthorError('');
+                setShowAuthorSearch(true);
               }}
-              disabled={savingAuthor}
             >
-              Cancel
+              + Add {isBook ? 'Author' : 'Person'}
             </button>
-          </div>
-        )}
+          ) : (
+            <div className="source-author-search">
+              <h3>
+                Find {isBook ? 'an Author' : 'a Person'}
+              </h3>
 
-        {authorError && (
-          <p role="alert" className="source-author-error">
-            {authorError}
-          </p>
-        )}
+              <EntitySearch
+                fixedType="Person"
+                onSelect={handleAddAuthor}
+              />
+
+              {savingAuthor && <p>Saving...</p>}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowAuthorSearch(false);
+                  setAuthorError('');
+                }}
+                disabled={savingAuthor}
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
+          {authorError && (
+            <p
+              role="alert"
+              className="source-author-error"
+            >
+              {authorError}
+            </p>
+          )}
+        </div>
+      </header>
+
+      <div className="source-layout">
+        <div className="source-grid">
+          <aside className="source-column source-column--left">
+            <EntityAssociations
+              refModel="Source"
+              refId={source._id}
+              type="Concept"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+
+            <EntityAssociations
+              refModel="Source"
+              refId={source._id}
+              type="Experience"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+          </aside>
+
+          <main className="source-column source-column--center">
+            <section className="source-section source-section--details">
+              {source.image && (
+                <img
+                  className="source-image"
+                  src={source.image}
+                  alt={source.title}
+                />
+              )}
+
+              {source.description && (
+                <p className="source-description">
+                  {source.description}
+                </p>
+              )}
+
+              <AddToWebButton
+                refModel="Source"
+                refId={source._id}
+              />
+            </section>
+
+            <section className="source-section source-section--quotes">
+              <h2>Quotes</h2>
+
+              <QuoteSlider
+                quotes={quotes}
+                showSource={false}
+              />
+
+              <QuoteList
+                quotes={quotes}
+                showSource={false}
+              />
+
+              <AddQuote
+                sourceId={sourceId}
+                onQuoteAdded={handleQuoteAdded}
+              />
+            </section>
+          </main>
+
+          <aside className="source-column source-column--right">
+            <EntityAssociations
+              refModel="Source"
+              refId={source._id}
+              type="Writing"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+
+            <EntityAssociations
+              refModel="Source"
+              refId={source._id}
+              type="Person"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+
+            <EntityAssociations
+              refModel="Source"
+              refId={source._id}
+              type="Report"
+              limit={5}
+              refreshKey={associationVersion}
+            />
+          </aside>
+        </div>
+
+        <section className="source-section source-section--associations">
+          <Associations
+            refModel="Source"
+            refId={source._id}
+          />
+        </section>
       </div>
-
-      {source.image && (
-        <img
-          className="source-image"
-          src={source.image}
-          alt={source.title}
-        />
-      )}
-
-      <p className="source-description">
-        {source.description}
-      </p>
-
-      <h2>Quotes</h2>
-
-      <QuoteSlider quotes={quotes} showSource={false} />
-      <QuoteList quotes={quotes} showSource={false} />
-
-      <AddQuote
-        sourceId={sourceId}
-        onQuoteAdded={handleQuoteAdded}
-      />
-
-      <AddToWebButton
-        refModel="Source"
-        refId={source._id}
-      />
-
-      <Associations
-        refModel="Source"
-        refId={source._id}
-      />
-    </div>
+    </article>
   );
 };
 
 export default Source;
+
