@@ -28,12 +28,20 @@ router.get('/', async (req, res) => {
       });
     }
 
-    const escapedSearch = search.replace(
-      /[.*+?^${}()|[\]\\]/g,
-      '\\$&'
+    const searchTerms = search
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .split(/[\s\p{P}\p{S}]+/u)
+      .filter(Boolean);
+
+    const escapedTerms = searchTerms.map((term) =>
+      term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
     );
 
-    const regex = new RegExp(escapedSearch, 'i');
+    const regex = new RegExp(
+      escapedTerms.join('[\\s\\p{P}\\p{S}]*'),
+      'iu'
+    );
 
     const searches = Object.entries(entityTypes)
       .filter(([modelName]) => !type || type === modelName)

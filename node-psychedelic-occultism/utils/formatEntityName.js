@@ -2,7 +2,9 @@ const formatEntityName = (name) => {
   return name
     .trim()
     .toLowerCase()
-    .replace(/\b\w/g, (character) => character.toUpperCase());
+    .replace(/(^|[\s-])([a-z])/g, (match, separator, character) =>
+      separator + character.toUpperCase()
+    );
 };
 
 module.exports = formatEntityName;

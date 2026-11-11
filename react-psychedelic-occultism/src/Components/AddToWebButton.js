@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useParams } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { fetchWebs, updateWeb, createWeb } from "../api/webs.js";
 import { Link, useLocation } from 'react-router-dom';
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useLocation } from 'react-router-dom';
 
 import Associations from './Associations';
+import AddToWebButton from './AddToWebButton';
 import ContentEntities from './ContentEntities';
 import EntityAssociations from './EntityAssociations';
 
@@ -102,6 +103,13 @@ const Writing = ({ user }) => {
               {new Date(writing.createdAt).toLocaleDateString()}
             </span>
           )}
+        </div>
+
+        <div className="writing-actions">
+          <AddToWebButton
+            refModel="Writing"
+            refId={writing._id}
+          />
         </div>
       </header>
 

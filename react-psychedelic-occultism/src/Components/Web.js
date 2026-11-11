@@ -1,14 +1,19 @@
+
 import { useEffect, useState } from "react";
 import { fetchWebById } from "../api/webs.js";
 import { Link, useParams } from 'react-router-dom';
 
-import '../Styles/web.css';
+import '../Styles/web.scss';
 
 const nodePaths = {
   Person: (item) => `/people/${item.slug}`,
   Source: (item) => `/sources/${item._id}`,
   Quote: (item) => `/quotes/${item._id}`,
   Spirituality: (item) => `/spirituality/${item._id}`,
+  Concept: (item) => `/concepts/${item.slug}`,
+  Experience: (item) => `/experiences/${item._id}`,
+  Writing: (item) => `/writings/${item._id}`,
+  Report: (item) => `/reports/${item._id}`,
 };
 
 const Web = () => {
@@ -31,11 +36,9 @@ const Web = () => {
   }
 
   return (
-
-    <div id='web'>
+    <div id="web">
       <h1>{web.title}</h1>
       <p>{web.description}</p>
-
 
       <div className="web-nodes">
         {web.nodes.map((node) => {
@@ -92,6 +95,44 @@ const Web = () => {
               );
               break;
 
+            case 'Concept':
+              content = (
+                <>
+                  <h3>{item.name}</h3>
+                  {item.summary && <p>{item.summary}</p>}
+                </>
+              );
+              break;
+
+            case 'Experience':
+              content = (
+                <>
+                  <h3>{item.name || item.title}</h3>
+                  {item.summary && <p>{item.summary}</p>}
+                  {item.description && <p>{item.description}</p>}
+                </>
+              );
+              break;
+
+            case 'Writing':
+              content = (
+                <>
+                  <h3>{item.title}</h3>
+                  {item.content && <p>{item.content}</p>}
+                </>
+              );
+              break;
+
+            case 'Report':
+              content = (
+                <>
+                  <h3>{item.title || item.name}</h3>
+                  {item.summary && <p>{item.summary}</p>}
+                  {item.description && <p>{item.description}</p>}
+                </>
+              );
+              break;
+
             default:
               return null;
           }
@@ -99,7 +140,7 @@ const Web = () => {
           return (
             <div
               key={`${node.refModel}-${item._id}`}
-              className="web-node"
+              className={`web-node web-node--${node.refModel.toLowerCase()}`}
             >
               {path ? (
                 <Link to={path} className="web-node-link">
@@ -112,7 +153,6 @@ const Web = () => {
           );
         })}
       </div>
-
     </div>
   );
 };
