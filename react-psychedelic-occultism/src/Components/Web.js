@@ -1,7 +1,10 @@
-
 import { useEffect, useState } from "react";
-import { fetchWebById } from "../api/webs.js";
+import {
+  fetchWebById,
+  updateWebDetails,
+} from "../api/webs.js";
 import { Link, useParams } from 'react-router-dom';
+import { useAuth } from "../Hooks/useAuth";
 
 import '../Styles/web.scss';
 
@@ -18,10 +21,20 @@ const nodePaths = {
 
 const Web = () => {
   const { id } = useParams();
+  const { user } = useAuth();
 
   const [web, setWeb] = useState(null);
+  const [editing, setEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [editError, setEditError] = useState('');
 
   useEffect(() => {
+    setWeb(null);
+    setEditing(false);
+    setEditError('');
+
     const loadWeb = async () => {
       const data = await fetchWebById(id);
       console.log('Fetched web:', data);
@@ -31,14 +44,156 @@ const Web = () => {
     loadWeb();
   }, [id]);
 
+  const userId = user?._id;
+  const creatorId = web?.createdBy?._id;
+
+  const isOwner = Boolean(
+    userId &&
+    creatorId &&
+    String(userId) === String(creatorId)
+  );
+
+  const handleStartEditing = () => {
+    setEditTitle(web.title);
+    setEditDescription(web.description || '');
+    setEditError('');
+    setEditing(true);
+  };
+
+  const handleCancelEditing = () => {
+    setEditing(false);
+    setEditError('');
+  };
+
+  const handleSaveDetails = async (e) => {
+    e.preventDefault();
+
+    if (!editTitle.trim()) {
+      setEditError('Title cannot be empty.');
+      return;
+    }
+
+    setSaving(true);
+    setEditError('');
+
+    try {
+      const updatedWeb = await updateWebDetails(id, {
+        title: editTitle.trim(),
+        description: editDescription.trim(),
+      });
+
+      setWeb((currentWeb) => ({
+        ...currentWeb,
+        title: updatedWeb.title,
+        normalizedTitle: updatedWeb.normalizedTitle,
+        description: updatedWeb.description,
+        updatedAt: updatedWeb.updatedAt,
+      }));
+
+      setEditing(false);
+    } catch (err) {
+      setEditError(
+        err.response?.data?.error ||
+        'Failed to update Web.'
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (!web) {
     return <p>Loading web...</p>;
   }
 
   return (
     <div id="web">
-      <h1>{web.title}</h1>
-      <p>{web.description}</p>
+      <div className="web-details">
+        {editing && isOwner ? (
+          <form
+            className="web-edit-form"
+            onSubmit={handleSaveDetails}
+          >
+            <div className="web-edit-field">
+              <label htmlFor="web-edit-title">
+                Title
+              </label>
+
+              <input
+                id="web-edit-title"
+                type="text"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                disabled={saving}
+                required
+              />
+            </div>
+
+            <div className="web-edit-field">
+              <label htmlFor="web-edit-description">
+                Description
+              </label>
+
+              <textarea
+                id="web-edit-description"
+                value={editDescription}
+                onChange={(e) =>
+                  setEditDescription(e.target.value)
+                }
+                placeholder="What connects the elements of this Web?"
+                rows={6}
+                disabled={saving}
+              />
+            </div>
+
+            {editError && (
+              <p className="web-edit-error" role="alert">
+                {editError}
+              </p>
+            )}
+
+            <div className="web-edit-actions">
+              <button
+                type="button"
+                onClick={handleCancelEditing}
+                disabled={saving}
+              >
+                Cancel
+              </button>
+
+              <button type="submit" disabled={saving}>
+                {saving ? 'Saving...' : 'Save'}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <div className="web-title-row">
+              <h1>{web.title}</h1>
+
+              {isOwner && (
+                <button
+                  type="button"
+                  className="web-edit-button"
+                  onClick={handleStartEditing}
+                  title="Edit Web details"
+                >
+                  <i
+                    className="fas fa-pencil-alt"
+                    aria-hidden="true"
+                  ></i>
+                  Edit
+                </button>
+              )}
+            </div>
+
+            {web.description && (
+              <p className="web-description">
+                {web.description}
+              </p>
+            )}
+          </>
+        )}
+      </div>
 
       <div className="web-nodes">
         {web.nodes.map((node) => {

@@ -36,7 +36,8 @@
 }
 
 .entity-create__field input,
-.entity-create__field textarea {
+.entity-create__field textarea,
+.entity-create__field select {
   width: 100%;
   -webkit-box-sizing: border-box;
           box-sizing: border-box;
@@ -47,13 +48,44 @@
 }
 
 .entity-create__field input:focus,
-.entity-create__field textarea:focus {
+.entity-create__field textarea:focus,
+.entity-create__field select:focus {
   outline: none;
   border-color: #007bff;
 }
 
+.entity-create__field select {
+  cursor: pointer;
+  background-color: white;
+}
+
 .entity-create__field textarea {
   resize: vertical;
+}
+
+.entity-create__capitalization p {
+  margin: 0 0 5px;
+}
+
+.entity-create__capitalization label {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.entity-create__capitalization label input[type='radio'] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  -ms-flex-negative: 0;
+      flex-shrink: 0;
+  cursor: pointer;
 }
 
 .entity-create__error {

@@ -135,18 +135,12 @@
 }
 
 .entity-search__create-form {
-  margin-top: 16px;
-  padding: 18px;
-  border: 1px solid #e2e4e8;
-  border-radius: 8px;
-  background: #fff;
-}
-
-.entity-search__create-form h4 {
-  margin: 0 0 18px;
-  color: #30343b;
-  font-size: 1rem;
-  font-weight: 600;
+  width: 100%;
+  min-width: 0;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 .entity-search__field {
@@ -335,9 +329,6 @@
 }
 
 @media (max-width: 480px) {
-  .entity-search__create-form {
-    padding: 12px;
-  }
   .entity-search__create-buttons {
     -ms-flex-wrap: wrap;
         flex-wrap: wrap;

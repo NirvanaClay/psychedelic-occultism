@@ -13,6 +13,149 @@
   margin-bottom: 20px;
 }
 
+#web .web-details {
+  max-width: 800px;
+  margin: 0 auto 30px;
+}
+
+#web .web-details .web-title-row {
+  position: relative;
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+#web .web-details .web-title-row h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#web .web-details .web-title-row .web-edit-button {
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  gap: 6px;
+  -ms-flex-negative: 0;
+      flex-shrink: 0;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+#web .web-details .web-title-row .web-edit-button:hover {
+  background: rgba(128, 128, 128, 0.1);
+}
+
+#web .web-details .web-description {
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 0;
+}
+
+#web .web-details .web-edit-form {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+#web .web-details .web-edit-form .web-edit-field {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 8px;
+}
+
+#web .web-details .web-edit-form .web-edit-field label {
+  font-weight: 600;
+}
+
+#web .web-details .web-edit-form .web-edit-field input,
+#web .web-details .web-edit-form .web-edit-field textarea {
+  width: 100%;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+
+#web .web-details .web-edit-form .web-edit-field textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.6;
+}
+
+#web .web-details .web-edit-form .web-edit-error {
+  color: #c0392b;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+#web .web-details .web-edit-form .web-edit-actions {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: end;
+      -ms-flex-pack: end;
+          justify-content: flex-end;
+  gap: 10px;
+}
+
+#web .web-details .web-edit-form .web-edit-actions button {
+  padding: 8px 16px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+#web .web-details .web-edit-form .web-edit-actions button[type='submit'] {
+  background: #333;
+  color: #fff;
+  border-color: #333;
+}
+
+#web .web-details .web-edit-form .web-edit-actions button:hover:not(:disabled) {
+  opacity: 0.8;
+}
+
+#web .web-details .web-edit-form .web-edit-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 #web .web-nodes {
   display: -webkit-box;
   display: -ms-flexbox;

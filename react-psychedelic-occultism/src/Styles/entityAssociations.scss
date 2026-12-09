@@ -18,6 +18,13 @@
     }
   }
 
+  &__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
   &__count {
     display: inline-flex;
     align-items: center;
@@ -29,6 +36,63 @@
     background: rgba(128, 128, 128, 0.12);
     font-size: 0.8rem;
     opacity: 0.8;
+  }
+
+  &__add-button {
+    border: 1px solid rgba(128, 128, 128, 0.3);
+    border-radius: 6px;
+    padding: 6px 10px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: rgba(128, 128, 128, 0.1);
+    }
+  }
+
+  &__search {
+    margin-bottom: 20px;
+    padding: 14px;
+    border: 1px solid rgba(128, 128, 128, 0.2);
+    border-radius: 8px;
+    background: rgba(128, 128, 128, 0.05);
+  }
+
+  &__mode {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin: 0 0 14px;
+    padding: 0;
+    border: none;
+
+    legend {
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    input {
+      margin: 0;
+    }
+  }
+
+  &__status {
+    margin: 10px 0 0;
+    font-size: 0.8rem;
+    opacity: 0.7;
   }
 
   &__list {
@@ -74,9 +138,51 @@
   }
 
   &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
     font-size: 0.78rem;
     line-height: 1.5;
-    opacity: 0.6;
+    opacity: 0.7;
+  }
+
+  &__personal {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(128, 128, 128, 0.15);
+    font-weight: 600;
+  }
+
+  &__item-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+
+    button {
+      padding: 4px 8px;
+      border: 1px solid rgba(128, 128, 128, 0.25);
+      border-radius: 5px;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+
+      &:hover:not(:disabled) {
+        background: rgba(128, 128, 128, 0.1);
+      }
+    }
+  }
+
+  &__remove {
+    opacity: 0.7;
+
+    &:hover:not(:disabled) {
+      color: #b42318;
+      opacity: 1;
+    }
   }
 
   &__empty {
@@ -88,6 +194,7 @@
 
   &__error {
     color: #b42318;
+    font-size: 0.85rem;
   }
 
   &__view-all {
@@ -108,6 +215,11 @@
     &:hover {
       text-decoration: underline;
     }
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   @media (max-width: 700px) {

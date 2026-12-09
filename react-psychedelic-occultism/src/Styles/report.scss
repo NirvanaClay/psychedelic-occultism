@@ -1,7 +1,260 @@
 #report {
-  padding: 20px 50px;
+  width: 100%;
+  max-width: 1200px;
+  margin: 30px auto 150px;
+  padding: 0 24px;
+  box-sizing: border-box;
 
-  h1 {
-    text-align: center;
+  .report-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    text-decoration: none;
+    color: inherit;
+    opacity: 0.7;
+
+    &:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+  }
+
+  .report-section {
+    min-width: 0;
+
+    &--content {
+      width: 100%;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    &--associations {
+      padding-top: 24px;
+      border-top: 1px solid rgba(128, 128, 128, 0.25);
+    }
+  }
+
+  .report-header {
+    margin-bottom: 30px;
+
+    .report-type {
+      display: inline-block;
+      margin-bottom: 10px;
+      padding: 5px 10px;
+      border-radius: 4px;
+      background-color: rgba(128, 128, 128, 0.12);
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 2.2rem;
+      line-height: 1.25;
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .report-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 0.85rem;
+      opacity: 0.7;
+    }
+  }
+
+  .report-content {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+
+    p {
+      margin: 0 0 1.2em;
+      white-space: pre-wrap;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
+
+  .report-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+
+    .report-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+  }
+
+  .report-edit-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 5px;
+    background-color: transparent;
+    color: inherit;
+    font-family: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: rgba(128, 128, 128, 0.1);
+    }
+  }
+
+  .report-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+
+    .report-edit-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+
+      label {
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background-color: #fff;
+        color: #333;
+        font-family: inherit;
+        font-size: 1rem;
+        transition: border-color 0.2s;
+
+        &:focus {
+          outline: none;
+          border-color: #718096;
+          box-shadow: 0 0 0 2px rgba(113, 128, 150, 0.15);
+        }
+
+        &:disabled {
+          opacity: 0.6;
+        }
+      }
+
+      input {
+        font-size: 1.2rem;
+        font-weight: 500;
+      }
+
+      select {
+        max-width: 300px;
+
+        option {
+          color: #222;
+          background-color: #fff;
+        }
+      }
+
+      textarea {
+        min-height: 400px;
+        resize: vertical;
+        line-height: 1.75;
+      }
+    }
+
+    .report-edit-error {
+      margin: 0;
+      padding: 12px;
+      border-radius: 5px;
+      background-color: rgba(176, 0, 32, 0.08);
+      color: #b00020;
+      font-size: 0.9rem;
+    }
+
+    .report-edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+
+      button {
+        padding: 10px 20px;
+        border: 1px solid rgba(128, 128, 128, 0.35);
+        border-radius: 6px;
+        background-color: transparent;
+        color: inherit;
+        font-family: inherit;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: background-color 0.2s;
+
+        &:hover:not(:disabled) {
+          background-color: rgba(128, 128, 128, 0.1);
+        }
+
+        &[type="submit"] {
+          border-color: transparent;
+          background-color: #34495e;
+          color: #fff;
+
+          &:hover:not(:disabled) {
+            background-color: #253747;
+          }
+        }
+
+        &:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    margin-top: 20px;
+    padding: 0 16px;
+
+    .report-header {
+      h1 {
+        font-size: 1.8rem;
+      }
+    }
+
+    .report-content {
+      font-size: 1rem;
+      line-height: 1.75;
+    }
+
+    .report-edit-form {
+      .report-edit-field {
+        select {
+          max-width: 100%;
+        }
+
+        textarea {
+          min-height: 300px;
+        }
+      }
+    }
   }
 }

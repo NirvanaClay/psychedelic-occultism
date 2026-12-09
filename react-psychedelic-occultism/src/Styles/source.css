@@ -51,6 +51,203 @@
   font-size: 0.9rem;
 }
 
+#source .source-header .source-edit-button {
+  margin: 0 0 24px;
+  padding: 8px 16px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: #292929;
+  color: #e8e8e8;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+#source .source-header .source-edit-button:hover:not(:disabled) {
+  background: #383838;
+}
+
+#source .source-header .source-edit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#source .source-header .source-edit {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 650px;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  margin: 12px 0 30px;
+  padding: 24px;
+  border: 1px solid #444;
+  border-radius: 10px;
+  background: #242424;
+  text-align: left;
+}
+
+#source .source-header .source-edit__field {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 8px;
+}
+
+#source .source-header .source-edit__field label {
+  color: #e8e8e8;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+#source .source-header .source-edit__field input,
+#source .source-header .source-edit__field select,
+#source .source-header .source-edit__field textarea {
+  width: 100%;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: #303030;
+  color: #f5f5f5;
+  font: inherit;
+}
+
+#source .source-header .source-edit__field input:focus,
+#source .source-header .source-edit__field select:focus,
+#source .source-header .source-edit__field textarea:focus {
+  outline: none;
+  border-color: #91b8f5;
+}
+
+#source .source-header .source-edit__field input:disabled,
+#source .source-header .source-edit__field select:disabled,
+#source .source-header .source-edit__field textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#source .source-header .source-edit__field select {
+  cursor: pointer;
+}
+
+#source .source-header .source-edit__field textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+#source .source-header .source-edit__capitalization {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #444;
+  border-radius: 6px;
+  background: #292929;
+}
+
+#source .source-header .source-edit__capitalization p {
+  margin: 0 0 4px;
+  color: #ccc;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+#source .source-header .source-edit__capitalization label {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: start;
+      -ms-flex-align: start;
+          align-items: flex-start;
+  gap: 10px;
+  color: #e8e8e8;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+#source .source-header .source-edit__capitalization label input[type='radio'] {
+  width: auto;
+  -ms-flex-negative: 0;
+      flex-shrink: 0;
+  margin: 4px 0 0;
+  accent-color: #91b8f5;
+  cursor: pointer;
+}
+
+#source .source-header .source-edit__capitalization label span {
+  -webkit-box-flex: 1;
+      -ms-flex: 1;
+          flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#source .source-header .source-edit__error {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #91433d;
+  border-radius: 6px;
+  background: #382421;
+  color: #ffb8af;
+  font-size: 0.9rem;
+}
+
+#source .source-header .source-edit__actions {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: end;
+      -ms-flex-pack: end;
+          justify-content: flex-end;
+  gap: 12px;
+}
+
+#source .source-header .source-edit__actions button {
+  padding: 9px 18px;
+  border: 1px solid #555;
+  border-radius: 6px;
+  background: #303030;
+  color: #e8e8e8;
+  font: inherit;
+  cursor: pointer;
+}
+
+#source .source-header .source-edit__actions button:hover:not(:disabled) {
+  background: #404040;
+}
+
+#source .source-header .source-edit__actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+#source .source-header .source-edit__actions button:last-child {
+  border-color: #456b9c;
+  background: #315680;
+}
+
+#source .source-header .source-edit__actions button:last-child:hover:not(:disabled) {
+  background: #3d699b;
+}
+
 #source .source-header .source-authors {
   display: -webkit-box;
   display: -ms-flexbox;
@@ -382,6 +579,15 @@
   #source .source-header h1 {
     font-size: 1.75rem;
   }
+  #source .source-header .source-edit {
+    padding: 16px;
+    gap: 16px;
+  }
+  #source .source-header .source-edit__actions button {
+    -webkit-box-flex: 1;
+        -ms-flex: 1;
+            flex: 1;
+  }
   #source .source-header .source-authors .source-author-search {
     padding: 14px;
   }
@@ -397,6 +603,171 @@
     padding: 16px;
   }
   #source .source-layout .source-grid .source-column--center .source-section--quotes .add-quote {
+    padding: 16px;
+  }
+}
+
+#source .source-layout {
+  width: 100%;
+}
+
+#source .source-layout .entity-layout__column--center .source-section {
+  width: 100%;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  padding: 24px;
+  border: 1px solid #444;
+  border-radius: 10px;
+  background: #242424;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--details {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  gap: 20px;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--details .source-image {
+  width: 150px;
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--details .source-description {
+  width: 100%;
+  margin: 0;
+  color: #e0e0e0;
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: justify;
+  overflow-wrap: anywhere;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes h2 {
+  margin: 0 0 20px;
+  color: #f5f5f5;
+  font-size: 1.35rem;
+  text-align: center;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  margin: 30px 0 0;
+  padding: 20px;
+  border: 1px solid #555;
+  border-radius: 8px;
+  background: #292929;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote h3 {
+  margin: 0 0 5px;
+  color: #f0f0f0;
+  font-size: 1.2rem;
+  text-align: center;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote textarea,
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote input {
+  width: 100%;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #555;
+  border-radius: 5px;
+  background: #303030;
+  color: #f5f5f5;
+  font: inherit;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote textarea::-webkit-input-placeholder,
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote input::-webkit-input-placeholder {
+  color: #aaa;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote textarea:-ms-input-placeholder,
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote input:-ms-input-placeholder {
+  color: #aaa;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote textarea::-ms-input-placeholder,
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote input::-ms-input-placeholder {
+  color: #aaa;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote textarea::placeholder,
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote input::placeholder {
+  color: #aaa;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote textarea:focus,
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote input:focus {
+  outline: none;
+  border-color: #91b8f5;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote textarea {
+  min-height: 130px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote button {
+  -ms-flex-item-align: center;
+      -ms-grid-row-align: center;
+      align-self: center;
+  padding: 10px 24px;
+  border: 1px solid #555;
+  border-radius: 5px;
+  background: #303030;
+  color: #e8e8e8;
+  font: inherit;
+  cursor: pointer;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote button:hover:not(:disabled) {
+  background: #404040;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#source .source-layout .entity-layout__column--center .source-section--quotes .add-quote .error {
+  margin: 0;
+  color: #ffb8af;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+#source .source-layout > .source-section--associations {
+  margin-top: 32px;
+}
+
+@media (max-width: 700px) {
+  #source .source-layout .entity-layout__column--center .source-section {
+    padding: 16px;
+  }
+  #source .source-layout .entity-layout__column--center .source-section--quotes .add-quote {
     padding: 16px;
   }
 }

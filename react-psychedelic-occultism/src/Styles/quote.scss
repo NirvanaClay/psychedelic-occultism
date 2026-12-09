@@ -1,4 +1,3 @@
-
 #quote-page {
   max-width: 700px;
   margin: 40px auto 150px;
@@ -22,6 +21,107 @@
 
     &:hover {
       text-decoration: underline;
+    }
+  }
+
+  .quote-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+
+    .quote-edit-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: transparent;
+      color: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(128, 128, 128, 0.1);
+      }
+    }
+  }
+
+  .quote-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    margin-bottom: 25px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    text-align: left;
+
+    .quote-edit-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+
+      label {
+        font-weight: 600;
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 120px;
+        line-height: 1.6;
+      }
+    }
+
+    .quote-edit-error {
+      color: #c0392b;
+      font-size: 0.9rem;
+      margin: 0;
+    }
+
+    .quote-edit-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+
+      button {
+        padding: 8px 16px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: transparent;
+        color: inherit;
+        cursor: pointer;
+
+        &[type='submit'] {
+          background: #333;
+          color: #fff;
+          border-color: #333;
+        }
+
+        &:hover:not(:disabled) {
+          opacity: 0.8;
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
     }
   }
 }

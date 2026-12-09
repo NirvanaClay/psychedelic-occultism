@@ -1,24 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import '../Styles/entitySearch.scss';
+import { getEntityLabel } from '../config/entityLabels';
+import Modal from './Modal';
 
 const API_URL = 'http://localhost:3001/api';
 
 const creatableTypes = {
   Concept: {
     endpoint: '/concepts',
-    label: 'Concept',
+    label: getEntityLabel('Concept'),
   },
   Experience: {
     endpoint: '/experiences',
-    label: 'Experience',
+    label: getEntityLabel('Experience'),
   },
   Source: {
     endpoint: '/sources',
-    label: 'Source',
+    label: getEntityLabel('Source'),
   },
   Person: {
     endpoint: '/people',
-    label: 'Person',
+    label: getEntityLabel('Person'),
   },
 };
 
@@ -44,6 +46,10 @@ const EntitySearch = ({
   onSelect,
   excludeEntity = null,
   fixedType = '',
+  allowCreate = true,
+  autoFocus = true,
+  placeholder = '',
+  variant = 'default',
 }) => {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -78,8 +84,10 @@ const EntitySearch = ({
       : newName.trim();
 
   useEffect(() => {
-    searchInputRef.current?.focus();
-  }, []);
+    if (autoFocus) {
+      searchInputRef.current?.focus();
+    }
+  }, [autoFocus]);
 
   useEffect(() => {
     const search = query.trim();
@@ -267,7 +275,7 @@ const EntitySearch = ({
   };
 
   return (
-    <div className="entity-search">
+    <div className={`entity-search entity-search--${variant}`}>
       <div className="entity-search__controls">
         <input
           ref={searchInputRef}
@@ -278,9 +286,10 @@ const EntitySearch = ({
             if (e.key === 'Enter') e.preventDefault();
           }}
           placeholder={
-            fixedType
-              ? `Search ${fixedType.toLowerCase()}...`
-              : 'Search for an entity...'
+            placeholder ||
+            (fixedType
+              ? `Search ${getEntityLabel(fixedType, true).toLowerCase()}...`
+              : 'Search for an entity...')
           }
           aria-label="Search entities"
           disabled={creating}
@@ -293,7 +302,7 @@ const EntitySearch = ({
         </p>
       )}
 
-      {error && (
+      {error && !showCreate && (
         <p className="entity-search__error" role="alert">
           {error}
         </p>
@@ -319,7 +328,7 @@ const EntitySearch = ({
                 </span>
 
                 <span className="entity-search__type">
-                  {entity.refModel}
+                  {getEntityLabel(entity.refModel)}
                 </span>
               </button>
             ))
@@ -327,7 +336,9 @@ const EntitySearch = ({
         </div>
       )}
 
-      {!showCreate && (
+      {allowCreate &&
+        !showCreate &&
+        (!fixedType || creatableTypes[fixedType]) && (
         <div className="entity-search__create-action">
           <button
             type="button"
@@ -335,19 +346,23 @@ const EntitySearch = ({
             disabled={creating}
           >
             {fixedType
-              ? `+ Create New ${fixedType}`
+              ? `+ Create ${getEntityLabel(fixedType)}`
               : '+ Add Something New'}
           </button>
         </div>
       )}
 
-      {showCreate && (
-        <div className="entity-search__create-form">
-          <h4>
-            {createConfig
-              ? `Create New ${createConfig.label}`
-              : 'Add Something New'}
-          </h4>
+{showCreate && (
+  <Modal
+    title={
+      createConfig
+        ? `Create ${createConfig.label}`
+        : 'Add Something New'
+    }
+    onClose={resetCreate}
+    disableClose={creating}
+  >
+    <div className="entity-search__create-form">
 
           {!fixedType && (
             <div className="entity-search__field">
@@ -491,7 +506,7 @@ const EntitySearch = ({
                   onChange={(e) =>
                     setNewSummary(e.target.value)
                   }
-                  rows={3}
+                  rows={6}
                   disabled={creating}
                 />
               </div>
@@ -524,6 +539,12 @@ const EntitySearch = ({
             </>
           )}
 
+          {error && (
+            <p className="entity-search__error" role="alert">
+              {error}
+            </p>
+          )}
+
           <div className="entity-search__create-buttons">
             <button
               type="button"
@@ -550,8 +571,9 @@ const EntitySearch = ({
             )}
           </div>
         </div>
-      )}
-    </div>
+      </Modal>
+    )}
+  </div>
   );
 };
 

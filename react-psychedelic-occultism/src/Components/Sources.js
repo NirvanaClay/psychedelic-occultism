@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -42,11 +43,19 @@ const Sources = () => {
     return () => controller.abort();
   }, []);
 
+  const trimmedSearch = search.trim();
+
   const filteredSources = sources
     .filter((source) =>
-      source.title.toLowerCase().includes(search.toLowerCase())
+      source.title
+        .toLowerCase()
+        .includes(trimmedSearch.toLowerCase())
     )
     .sort((a, b) => a.title.localeCompare(b.title));
+
+  const createSourceUrl = trimmedSearch
+    ? `/sources/create?title=${encodeURIComponent(trimmedSearch)}`
+    : '/sources/create';
 
   return (
     <div className="entityList">
@@ -56,6 +65,13 @@ const Sources = () => {
         Explore books, writings, and other sources of knowledge,
         and discover their connections to people and concepts.
       </p>
+
+      <Link
+        to="/sources/create"
+        className="entityList__create"
+      >
+        Add Source
+      </Link>
 
       <input
         type="text"
@@ -70,7 +86,33 @@ const Sources = () => {
       ) : error ? (
         <p role="alert">{error}</p>
       ) : filteredSources.length === 0 ? (
-        <p>No sources found.</p>
+        <div className="entityList__empty">
+          {trimmedSearch ? (
+            <>
+              <p>
+                No sources found matching "{trimmedSearch}".
+              </p>
+
+              <Link
+                to={createSourceUrl}
+                className="entityList__create"
+              >
+                Create "{trimmedSearch}"
+              </Link>
+            </>
+          ) : (
+            <>
+              <p>No sources have been added yet.</p>
+
+              <Link
+                to="/sources/create"
+                className="entityList__create"
+              >
+                Create the first source
+              </Link>
+            </>
+          )}
+        </div>
       ) : (
         <div className="entityList__items">
           {filteredSources.map((source) => (

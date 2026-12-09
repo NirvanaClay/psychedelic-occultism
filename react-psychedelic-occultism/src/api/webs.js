@@ -31,12 +31,21 @@ export const createWeb = async (webData) => {
     return response.data;
   } catch (error) {
     console.error("Error creating web:", error);
-    return null;
+    throw error;
   }
 };
 
 export const updateWeb = async (id, webData) => {
   const response = await api.put(`${API_URL}/${id}`, webData);
+  return response.data;
+};
+
+export const updateWebDetails = async (id, webData) => {
+  const response = await api.patch(
+    `${API_URL}/${id}`,
+    webData
+  );
+
   return response.data;
 };
 

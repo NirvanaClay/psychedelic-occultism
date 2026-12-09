@@ -1,3 +1,4 @@
+
 #web {
   max-width: 1200px;
   margin: 0 auto;
@@ -10,6 +11,123 @@
 
   p {
     margin-bottom: 20px;
+  }
+
+  .web-details {
+    max-width: 800px;
+    margin: 0 auto 30px;
+
+    .web-title-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 10px;
+
+      h1 {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .web-edit-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        padding: 6px 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background: transparent;
+        color: inherit;
+        font-size: 0.85rem;
+        cursor: pointer;
+
+        &:hover {
+          background: rgba(128, 128, 128, 0.1);
+        }
+      }
+    }
+
+    .web-description {
+      line-height: 1.6;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin-bottom: 0;
+    }
+
+    .web-edit-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 20px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+
+      .web-edit-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        label {
+          font-weight: 600;
+        }
+
+        input,
+        textarea {
+          width: 100%;
+          box-sizing: border-box;
+          padding: 10px 12px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          font: inherit;
+          color: inherit;
+          background: transparent;
+        }
+
+        textarea {
+          resize: vertical;
+          min-height: 120px;
+          line-height: 1.6;
+        }
+      }
+
+      .web-edit-error {
+        color: #c0392b;
+        font-size: 0.9rem;
+        margin: 0;
+      }
+
+      .web-edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+
+        button {
+          padding: 8px 16px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          background: transparent;
+          color: inherit;
+          cursor: pointer;
+
+          &[type='submit'] {
+            background: #333;
+            color: #fff;
+            border-color: #333;
+          }
+
+          &:hover:not(:disabled) {
+            opacity: 0.8;
+          }
+
+          &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+          }
+        }
+      }
+    }
   }
 
   .web-nodes {

@@ -24,4 +24,131 @@
 #quote-page a:hover {
   text-decoration: underline;
 }
+
+#quote-page .quote-actions {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: center;
+      -ms-flex-pack: center;
+          justify-content: center;
+  -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+#quote-page .quote-actions .quote-edit-button {
+  display: -webkit-inline-box;
+  display: -ms-inline-flexbox;
+  display: inline-flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+#quote-page .quote-actions .quote-edit-button:hover {
+  background: rgba(128, 128, 128, 0.1);
+}
+
+#quote-page .quote-edit-form {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  margin-bottom: 25px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  text-align: left;
+}
+
+#quote-page .quote-edit-form .quote-edit-field {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 8px;
+}
+
+#quote-page .quote-edit-form .quote-edit-field label {
+  font-weight: 600;
+}
+
+#quote-page .quote-edit-form .quote-edit-field input,
+#quote-page .quote-edit-form .quote-edit-field textarea {
+  width: 100%;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+#quote-page .quote-edit-form .quote-edit-field textarea {
+  resize: vertical;
+  min-height: 120px;
+  line-height: 1.6;
+}
+
+#quote-page .quote-edit-form .quote-edit-error {
+  color: #c0392b;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+#quote-page .quote-edit-form .quote-edit-actions {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: end;
+      -ms-flex-pack: end;
+          justify-content: flex-end;
+  gap: 10px;
+}
+
+#quote-page .quote-edit-form .quote-edit-actions button {
+  padding: 8px 16px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+#quote-page .quote-edit-form .quote-edit-actions button[type='submit'] {
+  background: #333;
+  color: #fff;
+  border-color: #333;
+}
+
+#quote-page .quote-edit-form .quote-edit-actions button:hover:not(:disabled) {
+  opacity: 0.8;
+}
+
+#quote-page .quote-edit-form .quote-edit-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 /*# sourceMappingURL=quote.css.map */

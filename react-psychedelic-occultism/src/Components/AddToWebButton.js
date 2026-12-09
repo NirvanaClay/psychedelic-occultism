@@ -102,25 +102,13 @@ const AddToWebButton = ({ refModel, refId, className, title, children, onSuccess
       const newWeb = await createWeb({
         title,
         description: '',
-        nodes: [],
+        nodes: [{ refModel, refId }],
       });
 
       if (!newWeb) {
         setErrorMessage('Failed to create web.');
         return;
       }
-
-      const response = await updateWeb(newWeb._id, {
-        refModel,
-        refId,
-      });
-
-      if (response?.error) {
-        setErrorMessage(response.error);
-        return;
-      }
-
-      console.log(response);
 
       setWebs((currentWebs) => [...currentWebs, newWeb]);
       setNewWebTitle('');

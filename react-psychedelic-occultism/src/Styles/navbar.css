@@ -8,8 +8,15 @@
   -webkit-box-align: center;
       -ms-flex-align: center;
           align-items: center;
+  position: relative;
   padding: 10px 20px;
   background-color: #333;
+  z-index: 1000;
+}
+
+.navbar-logo {
+  -ms-flex-negative: 0;
+      flex-shrink: 0;
 }
 
 .navbar-logo a {
@@ -31,92 +38,292 @@
   -webkit-box-align: center;
       -ms-flex-align: center;
           align-items: center;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
 }
 
-.navbar-links li {
+.navbar-links > li {
   position: relative;
-  margin: 0 10px;
+  margin: 0;
+  padding: 0;
 }
 
-.navbar-links li a,
-.navbar-links li span {
+.navbar-links > li > a,
+.navbar-links > li > span {
   color: white;
   text-decoration: none;
   cursor: pointer;
   font-size: 16px;
+  white-space: nowrap;
 }
 
-.navbar-links li a:hover,
-.navbar-links li span:hover {
+.navbar-links > li > a:hover,
+.navbar-links > li > span:hover {
   text-decoration: underline;
 }
 
-.navbar-links li .dropdown-menu {
+.navbar-links > li .dropdown-menu {
   position: absolute;
   top: 100%;
   left: 0;
+  min-width: 180px;
+  margin: 0;
+  padding: 10px 0;
   background-color: #444;
   border-radius: 5px;
   -webkit-box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
   list-style: none;
-  padding: 10px 0;
-  display: none;
-  z-index: 1000;
+  z-index: 1001;
 }
 
-.navbar-links li .dropdown-menu li {
-  padding: 5px 15px;
+.navbar-links > li .dropdown-menu li {
+  margin: 0;
+  padding: 0;
 }
 
-.navbar-links li .dropdown-menu li a {
+.navbar-links > li .dropdown-menu li a {
+  display: block;
+  padding: 8px 15px;
   color: white;
   text-decoration: none;
+  font-size: 14px;
+  white-space: nowrap;
 }
 
-.navbar-links li .dropdown-menu li a:hover {
+.navbar-links > li .dropdown-menu li a:hover {
+  background-color: #555;
   color: #ddd;
 }
 
-.navbar-links li:hover .dropdown-menu {
-  display: block;
-}
-
 .navbar-search {
+  position: relative;
   display: -webkit-box;
   display: -ms-flexbox;
   display: flex;
   -webkit-box-align: center;
       -ms-flex-align: center;
           align-items: center;
+  width: 240px;
+  min-width: 160px;
 }
 
-.navbar-search .search-input {
-  padding: 5px 10px;
-  font-size: 16px;
+.navbar-search .entity-search.entity-search--navbar {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  -webkit-box-shadow: none;
+          box-shadow: none;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+}
+
+.navbar-search .entity-search.entity-search--navbar .entity-search__controls {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar-search .entity-search.entity-search--navbar .entity-search__controls input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: white;
+  background-color: #222;
   border: 1px solid #555;
   border-radius: 4px;
-  background-color: #222;
-  color: white;
   outline: none;
+  -webkit-box-shadow: none;
+          box-shadow: none;
 }
 
-.navbar-search .search-input:focus {
-  border-color: #888;
+.navbar-search .entity-search.entity-search--navbar .entity-search__controls input::-webkit-input-placeholder {
+  color: #aaa;
 }
 
-.navbar-search .search-button {
-  margin-left: 10px;
-  padding: 5px 15px;
-  font-size: 16px;
-  background-color: #555;
-  color: white;
+.navbar-search .entity-search.entity-search--navbar .entity-search__controls input:-ms-input-placeholder {
+  color: #aaa;
+}
+
+.navbar-search .entity-search.entity-search--navbar .entity-search__controls input::-ms-input-placeholder {
+  color: #aaa;
+}
+
+.navbar-search .entity-search.entity-search--navbar .entity-search__controls input::placeholder {
+  color: #aaa;
+}
+
+.navbar-search .entity-search.entity-search--navbar .entity-search__controls input:focus {
+  border-color: #999;
+}
+
+.navbar-search .entity-search.entity-search--navbar > .entity-search__results,
+.navbar-search .entity-search.entity-search--navbar > .entity-search__message,
+.navbar-search .entity-search.entity-search--navbar > .entity-search__error {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 360px;
+  max-width: 90vw;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  margin: 0;
+  padding: 8px;
+  background-color: #292929;
+  color: #eee;
+  border: 1px solid #555;
+  border-radius: 5px;
+  -webkit-box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  z-index: 1002;
+}
+
+.navbar-search .entity-search.entity-search--navbar .entity-search__results {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: vertical;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+          flex-direction: column;
+  gap: 0;
+  max-height: 400px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.navbar-search .entity-search.entity-search--navbar .entity-search__results .entity-search__result {
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-orient: horizontal;
+  -webkit-box-direction: normal;
+      -ms-flex-direction: row;
+          flex-direction: row;
+  -webkit-box-align: center;
+      -ms-flex-align: center;
+          align-items: center;
+  -webkit-box-pack: justify;
+      -ms-flex-pack: justify;
+          justify-content: space-between;
+  gap: 15px;
+  width: 100%;
+  -webkit-box-sizing: border-box;
+          box-sizing: border-box;
+  margin: 0;
+  padding: 12px 10px;
   border: none;
-  border-radius: 4px;
+  border-bottom: 1px solid #444;
+  border-radius: 0;
+  background: transparent;
+  color: #eee;
+  text-align: left;
+  font-family: inherit;
   cursor: pointer;
 }
 
-.navbar-search .search-button:hover {
-  background-color: #777;
+.navbar-search .entity-search.entity-search--navbar .entity-search__results .entity-search__result:hover, .navbar-search .entity-search.entity-search--navbar .entity-search__results .entity-search__result:focus-visible {
+  background-color: #3d3d3d;
+}
+
+.navbar-search .entity-search.entity-search--navbar .entity-search__results .entity-search__result:last-child {
+  border-bottom: none;
+}
+
+.navbar-search .entity-search.entity-search--navbar .entity-search__results .entity-search__result .entity-search__name {
+  -webkit-box-flex: 1;
+      -ms-flex: 1;
+          flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: #eee;
+  font-size: 14px;
+  font-weight: normal;
+  line-height: 1.4;
+  text-align: left;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.navbar-search .entity-search.entity-search--navbar .entity-search__results .entity-search__result .entity-search__type {
+  -ms-flex-negative: 0;
+      flex-shrink: 0;
+  margin: 0;
+  padding: 3px 6px;
+  color: #bbb;
+  background-color: #404040;
+  border: none;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: normal;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.navbar-search .entity-search.entity-search--navbar .entity-search__results .entity-search__message {
+  margin: 0;
+  padding: 12px;
+  color: #aaa;
+  font-size: 13px;
+  text-align: center;
+}
+
+.navbar-search .entity-search.entity-search--navbar > .entity-search__message {
+  padding: 12px;
+  color: #aaa;
+  font-size: 13px;
+  text-align: center;
+}
+
+.navbar-search .entity-search.entity-search--navbar > .entity-search__error {
+  padding: 12px;
+  color: #ff9999;
+  font-size: 13px;
+}
+
+@media (max-width: 768px) {
+  .navbar {
+    -ms-flex-wrap: wrap;
+        flex-wrap: wrap;
+    gap: 12px;
+  }
+  .navbar-links {
+    -ms-flex-wrap: wrap;
+        flex-wrap: wrap;
+    gap: 12px;
+  }
+  .navbar-search {
+    width: 200px;
+  }
+  .navbar-search .entity-search.entity-search--navbar > .entity-search__results,
+  .navbar-search .entity-search.entity-search--navbar > .entity-search__message,
+  .navbar-search .entity-search.entity-search--navbar > .entity-search__error {
+    right: auto;
+    left: 0;
+    width: 300px;
+    max-width: 85vw;
+  }
 }
 /*# sourceMappingURL=navbar.css.map */

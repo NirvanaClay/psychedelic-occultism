@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 
@@ -7,13 +8,35 @@ import Associations from './Associations';
 import AddQuote from './AddQuote';
 import QuoteList from './QuoteList';
 import EntitySearch from './EntitySearch';
-import EntityAssociations from './EntityAssociations';
+import EntityLayout from './EntityLayout';
+import EntityAssociationActions from './EntityAssociationActions';
+
+import { EntityAssociationsProvider } from '../Context/EntityAssociationsContext';
 
 import '../Styles/source.scss';
 
+
 const API_URL = 'http://localhost:3001/api';
 
-const Source = () => {
+const sourceTypes = [
+  'Book',
+  'Sacred Text',
+  'Article',
+  'Website',
+  'Talk',
+  'Podcast',
+  'Video',
+  'Other',
+];
+
+const formatEntityName = (name) => {
+  return name
+    .trim()
+    .toLowerCase()
+    .replace(/\b\w/g, (character) => character.toUpperCase());
+};
+
+const Source = ({ user }) => {
   const { id: sourceId } = useParams();
 
   const [source, setSource] = useState(null);
@@ -24,7 +47,16 @@ const Source = () => {
   const [showAuthorSearch, setShowAuthorSearch] = useState(false);
   const [savingAuthor, setSavingAuthor] = useState(false);
   const [authorError, setAuthorError] = useState('');
-  const [associationVersion, setAssociationVersion] = useState(0);
+
+  // Editing state
+  const [isEditing, setIsEditing] = useState(false);
+  const [editTitle, setEditTitle] = useState('');
+  const [editType, setEditType] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [capitalizationChoice, setCapitalizationChoice] =
+    useState('suggested');
+  const [saving, setSaving] = useState(false);
+  const [editError, setEditError] = useState('');
 
   useEffect(() => {
     if (!sourceId) return;
@@ -35,6 +67,7 @@ const Source = () => {
       setLoading(true);
       setError(null);
       setSource(null);
+      setIsEditing(false);
 
       try {
         const [sourceResponse, quotesResponse] = await Promise.all([
@@ -78,12 +111,119 @@ const Source = () => {
     return () => controller.abort();
   }, [sourceId]);
 
+  const creatorId =
+    source?.createdBy?._id || source?.createdBy;
+
+  const currentUserId = user?._id;
+
+  const canEdit =
+    Boolean(currentUserId && creatorId) &&
+    String(currentUserId) === String(creatorId);
+
+  const suggestedTitle = formatEntityName(editTitle);
+
+  const showCapitalizationChoice =
+    Boolean(editTitle.trim()) &&
+    suggestedTitle !== editTitle.trim();
+
+  const finalTitle =
+    showCapitalizationChoice &&
+    capitalizationChoice === 'suggested'
+      ? suggestedTitle
+      : editTitle.trim();
+
+  const startEditing = () => {
+    setEditTitle(source.title);
+    setEditType(source.type);
+    setEditDescription(source.description || '');
+    setCapitalizationChoice('suggested');
+    setEditError('');
+    setIsEditing(true);
+  };
+
+  const cancelEditing = () => {
+    setIsEditing(false);
+    setEditError('');
+  };
+
+  const saveSource = async () => {
+    if (!editTitle.trim()) {
+      setEditError('Source title is required.');
+      return;
+    }
+
+    if (!editType) {
+      setEditError('Source type is required.');
+      return;
+    }
+
+    setSaving(true);
+    setEditError('');
+
+    try {
+      const token = localStorage.getItem('token');
+
+      if (!token) {
+        throw new Error('You must be logged in to edit a source.');
+      }
+
+      const response = await fetch(
+        `${API_URL}/sources/${sourceId}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            title: finalTitle,
+            type: editType,
+            description: editDescription.trim(),
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || 'Failed to update source.'
+        );
+      }
+
+      // Refresh populated people after saving.
+      const updatedResponse = await fetch(
+        `${API_URL}/sources/${sourceId}`
+      );
+
+      if (!updatedResponse.ok) {
+        throw new Error('Failed to refresh source details.');
+      }
+
+      const updatedSource = await updatedResponse.json();
+
+      setSource(updatedSource);
+      setIsEditing(false);
+    } catch (err) {
+      console.error('Error updating source:', err);
+      setEditError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleQuoteAdded = (newQuote) => {
     setQuotes((previousQuotes) => [...previousQuotes, newQuote]);
   };
 
   const handleAddAuthor = async (entity) => {
-    if (entity.refModel !== 'Person' || savingAuthor) return;
+    if (
+      entity.refModel !== 'Person' ||
+      savingAuthor ||
+      !canEdit
+    ) {
+      return;
+    }
 
     setAuthorError('');
 
@@ -94,7 +234,9 @@ const Source = () => {
     const newPersonId = String(entity.refId);
 
     if (existingIds.includes(newPersonId)) {
-      setAuthorError('This person is already associated with the source.');
+      setAuthorError(
+        'This person is already associated with the source.'
+      );
       return;
     }
 
@@ -107,16 +249,19 @@ const Source = () => {
         throw new Error('You must be logged in to add an author.');
       }
 
-      const response = await fetch(`${API_URL}/sources/${sourceId}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          people: [...existingIds, newPersonId],
-        }),
-      });
+      const response = await fetch(
+        `${API_URL}/sources/${sourceId}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            people: [...existingIds, newPersonId],
+          }),
+        }
+      );
 
       if (!response.ok) {
         throw new Error('Failed to add author.');
@@ -134,7 +279,6 @@ const Source = () => {
 
       setSource(updatedSource);
       setShowAuthorSearch(false);
-      setAssociationVersion((version) => version + 1);
     } catch (err) {
       console.error('Error adding author:', err);
       setAuthorError(err.message);
@@ -164,11 +308,153 @@ const Source = () => {
           Explore / Source
         </span>
 
-        <h1>{source.title}</h1>
+        {isEditing ? (
+          <div className="source-edit">
+            <div className="source-edit__field">
+              <label htmlFor="source-edit-title">
+                Title
+              </label>
 
-        <div className="source-meta">
-          <span>{source.type}</span>
-        </div>
+              <input
+                id="source-edit-title"
+                type="text"
+                value={editTitle}
+                onChange={(e) => {
+                  setEditTitle(e.target.value);
+                  setCapitalizationChoice('suggested');
+                  setEditError('');
+                }}
+                disabled={saving}
+              />
+            </div>
+
+            {showCapitalizationChoice && (
+              <div className="source-edit__capitalization">
+                <p>
+                  Did you mean{' '}
+                  <strong>{suggestedTitle}</strong>, or is
+                  your original capitalization intentional?
+                </p>
+
+                <label>
+                  <input
+                    type="radio"
+                    name="source-capitalization"
+                    checked={
+                      capitalizationChoice === 'suggested'
+                    }
+                    onChange={() =>
+                      setCapitalizationChoice('suggested')
+                    }
+                    disabled={saving}
+                  />
+                  <span>
+                    Use suggested capitalization:{' '}
+                    <strong>{suggestedTitle}</strong>
+                  </span>
+                </label>
+
+                <label>
+                  <input
+                    type="radio"
+                    name="source-capitalization"
+                    checked={
+                      capitalizationChoice === 'original'
+                    }
+                    onChange={() =>
+                      setCapitalizationChoice('original')
+                    }
+                    disabled={saving}
+                  />
+                  <span>
+                    Keep my capitalization:{' '}
+                    <strong>{editTitle.trim()}</strong>
+                  </span>
+                </label>
+              </div>
+            )}
+
+            <div className="source-edit__field">
+              <label htmlFor="source-edit-type">
+                Source Type
+              </label>
+
+              <select
+                id="source-edit-type"
+                value={editType}
+                onChange={(e) => setEditType(e.target.value)}
+                disabled={saving}
+              >
+                {sourceTypes.map((sourceType) => (
+                  <option
+                    key={sourceType}
+                    value={sourceType}
+                  >
+                    {sourceType}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="source-edit__field">
+              <label htmlFor="source-edit-description">
+                Description
+              </label>
+
+              <textarea
+                id="source-edit-description"
+                value={editDescription}
+                onChange={(e) =>
+                  setEditDescription(e.target.value)
+                }
+                rows={5}
+                disabled={saving}
+              />
+            </div>
+
+            {editError && (
+              <p className="source-edit__error" role="alert">
+                {editError}
+              </p>
+            )}
+
+            <div className="source-edit__actions">
+              <button
+                type="button"
+                onClick={cancelEditing}
+                disabled={saving}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={saveSource}
+                disabled={saving}
+              >
+                {saving ? 'Saving...' : 'Save'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            <h1>{source.title}</h1>
+
+            <div className="source-meta">
+              <span>{source.type}</span>
+            </div>
+
+            {canEdit && (
+              <button
+                type="button"
+                className="source-edit-button"
+                onClick={startEditing}
+              >
+                Edit Source
+              </button>
+            )}
+          </>
+        )}
 
         <div className="source-authors">
           <h2>{isBook ? 'Author' : 'People'}</h2>
@@ -190,40 +476,42 @@ const Source = () => {
             </p>
           )}
 
-          {!showAuthorSearch ? (
-            <button
-              type="button"
-              onClick={() => {
-                setAuthorError('');
-                setShowAuthorSearch(true);
-              }}
-            >
-              + Add {isBook ? 'Author' : 'Person'}
-            </button>
-          ) : (
-            <div className="source-author-search">
-              <h3>
-                Find {isBook ? 'an Author' : 'a Person'}
-              </h3>
-
-              <EntitySearch
-                fixedType="Person"
-                onSelect={handleAddAuthor}
-              />
-
-              {savingAuthor && <p>Saving...</p>}
-
+          {canEdit && (
+            !showAuthorSearch ? (
               <button
                 type="button"
                 onClick={() => {
-                  setShowAuthorSearch(false);
                   setAuthorError('');
+                  setShowAuthorSearch(true);
                 }}
-                disabled={savingAuthor}
               >
-                Cancel
+                + Add {isBook ? 'Author' : 'Person'}
               </button>
-            </div>
+            ) : (
+              <div className="source-author-search">
+                <h3>
+                  Find {isBook ? 'an Author' : 'a Person'}
+                </h3>
+
+                <EntitySearch
+                  fixedType="Person"
+                  onSelect={handleAddAuthor}
+                />
+
+                {savingAuthor && <p>Saving...</p>}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAuthorSearch(false);
+                    setAuthorError('');
+                  }}
+                  disabled={savingAuthor}
+                >
+                  Cancel
+                </button>
+              </div>
+            )
           )}
 
           {authorError && (
@@ -237,27 +525,23 @@ const Source = () => {
         </div>
       </header>
 
-      <div className="source-layout">
-        <div className="source-grid">
-          <aside className="source-column source-column--left">
-            <EntityAssociations
-              refModel="Source"
-              refId={source._id}
-              type="Concept"
-              limit={5}
-              refreshKey={associationVersion}
-            />
 
-            <EntityAssociations
-              refModel="Source"
-              refId={source._id}
-              type="Experience"
-              limit={5}
-              refreshKey={associationVersion}
-            />
-          </aside>
+      <EntityAssociationsProvider
+        refModel="Source"
+        refId={source._id}
+      >
+        <div className="source-layout">
+          <EntityAssociationActions
+            refModel="Source"
+            refId={source._id}
+            name={source.title}
+            isOwner={canEdit}
+          />
 
-          <main className="source-column source-column--center">
+          <EntityLayout
+            refModel="Source"
+            isOwner={canEdit}
+          >
             <section className="source-section source-section--details">
               {source.image && (
                 <img
@@ -297,45 +581,21 @@ const Source = () => {
                 onQuoteAdded={handleQuoteAdded}
               />
             </section>
-          </main>
+          </EntityLayout>
 
-          <aside className="source-column source-column--right">
-            <EntityAssociations
+          <section className="source-section source-section--associations">
+            <Associations
               refModel="Source"
               refId={source._id}
-              type="Writing"
-              limit={5}
-              refreshKey={associationVersion}
+              name={source.title}
+              isOwner={canEdit}
             />
-
-            <EntityAssociations
-              refModel="Source"
-              refId={source._id}
-              type="Person"
-              limit={5}
-              refreshKey={associationVersion}
-            />
-
-            <EntityAssociations
-              refModel="Source"
-              refId={source._id}
-              type="Report"
-              limit={5}
-              refreshKey={associationVersion}
-            />
-          </aside>
+          </section>
         </div>
+      </EntityAssociationsProvider>
 
-        <section className="source-section source-section--associations">
-          <Associations
-            refModel="Source"
-            refId={source._id}
-          />
-        </section>
-      </div>
     </article>
   );
 };
 
 export default Source;
-

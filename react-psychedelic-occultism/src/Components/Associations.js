@@ -1,169 +1,181 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+
 import EntitySearch from './EntitySearch';
 import { getEntityUrl } from '../config/entityRoutes';
 import { useAssociation } from '../Context/AssociationContext';
+import { useEntityAssociations } from '../Context/EntityAssociationsContext';
+
 import '../Styles/associations.scss';
 
 const API_URL = 'http://localhost:3001/api';
 
-const Associations = ({ refModel, refId, name, isOwner = false, refreshKey = 0, onAssociationChange }) => {
-  const [associations, setAssociations] = useState([]);
-  const [commonAssociations, setCommonAssociations] = useState([]);
-  const [loading, setLoading] = useState(true);
+const TYPE_LABELS = {
+  Concept: 'Concepts',
+  Experience: 'Experiences',
+  Quote: 'Quotes',
+  Source: 'Sources',
+  Person: 'People',
+  Report: 'Reports',
+  Writing: 'Writings',
+  Spirituality: 'Spiritualities',
+  Interpretation: 'Interpretations',
+  Technique: 'Techniques',
+  Summary: 'Summaries',
+  Web: 'Webs',
+  Substance: 'Substances',
+};
+
+const Associations = ({
+  refModel,
+  refId,
+  name,
+  isOwner = false,
+}) => {
+  const {
+    associations: commonAssociations,
+    personalAssociations,
+    loading,
+    error: associationsError,
+    refreshAssociations,
+  } = useEntityAssociations();
+
+  const {
+    selectedEntity,
+    selectEntity,
+    clearSelection,
+  } = useAssociation();
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [showSearch, setShowSearch] = useState(false);
-  const [associationMode, setAssociationMode] = useState('personal');
-  const { selectedEntity, selectEntity, clearSelection } = useAssociation();
 
   const isCurrentEntitySelected =
     selectedEntity?.refModel === refModel &&
     String(selectedEntity?.refId) === String(refId);
 
-  const hasOtherSelection = selectedEntity && !isCurrentEntitySelected;
+  const hasOtherSelection =
+    Boolean(selectedEntity) && !isCurrentEntitySelected;
 
   const getHeaders = () => ({
     'Content-Type': 'application/json',
     Authorization: `Bearer ${localStorage.getItem('token')}`,
   });
 
-  const fetchAssociations = useCallback(async (signal) => {
-    if (!refModel || !refId) {
-      setAssociations([]);
-      setCommonAssociations([]);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-
-    try {
-      const token = localStorage.getItem('token');
-
-      const commonRequest = fetch(
-        `${API_URL}/associations/common/${encodeURIComponent(refModel)}/${encodeURIComponent(refId)}`,
-        { signal }
-      );
-
-      const personalRequest = token
-        ? fetch(
-            `${API_URL}/associations/${encodeURIComponent(refModel)}/${encodeURIComponent(refId)}`,
-            { headers: getHeaders(), signal }
-          )
-        : Promise.resolve(null);
-
-      const [commonResponse, personalResponse] = await Promise.all([
-        commonRequest,
-        personalRequest,
-      ]);
-
-      if (!commonResponse.ok || (personalResponse && !personalResponse.ok)) {
-        throw new Error('Failed to load associations');
-      }
-
-      const commonData = await commonResponse.json();
-      const personalData = personalResponse
-        ? await personalResponse.json()
-        : { associations: [] };
-
-      if (signal?.aborted) return;
-
-      setCommonAssociations(commonData.associations || []);
-      setAssociations(personalData.associations || []);
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        setError(err.message);
-      }
-    } finally {
-      if (!signal?.aborted) {
-        setLoading(false);
-      }
-    }
-  }, [refModel, refId]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetchAssociations(controller.signal);
-
-    return () => controller.abort();
-  }, [fetchAssociations, refreshKey]);
-
   const getAssociatedEntity = (association) => {
     const isEntityA =
       association.entityA.refModel === refModel &&
       String(association.entityA.refId) === String(refId);
 
-    return isEntityA ? association.entityB : association.entityA;
+    return isEntityA
+      ? association.entityB
+      : association.entityA;
   };
 
-  const isPersonallyAssociated = (entity) =>
-    associations.some((association) => {
-      const associated = getAssociatedEntity(association);
+  const personalByKey = new Map(
+    personalAssociations.map((association) => {
+      const entity = getAssociatedEntity(association);
+
+      return [
+        `${entity.refModel}:${entity.refId}`,
+        association,
+      ];
+    })
+  );
+
+  const groupedAssociations = commonAssociations.reduce(
+    (groups, entity) => {
+      if (!groups[entity.refModel]) {
+        groups[entity.refModel] = [];
+      }
+
+      groups[entity.refModel].push(entity);
+
+      return groups;
+    },
+    {}
+  );
+
+  const groupOrder = Object.keys(TYPE_LABELS);
+
+  const sortedGroups = Object.entries(groupedAssociations).sort(
+    ([a], [b]) => {
+      const aIndex = groupOrder.indexOf(a);
+      const bIndex = groupOrder.indexOf(b);
 
       return (
-        associated.refModel === entity.refModel &&
-        String(associated.refId) === String(entity.refId)
+        (aIndex < 0 ? Infinity : aIndex) -
+          (bIndex < 0 ? Infinity : bIndex) ||
+        a.localeCompare(b)
       );
-    });
+    }
+  );
 
+  const handleAdd = async (entity) => {
+    if (saving) return;
 
-const handleAdd = async (entity, mode = associationMode) => {
-  if (saving) return;
-
-  if (!localStorage.getItem('token')) {
-    setError('Please log in or create an account to add associations.');
-    return;
-  }
-
-  setSaving(true);
-  setError('');
-
-  try {
-    const response = await fetch(`${API_URL}/associations`, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify({
-        subject: { refModel, refId },
-        association: {
-          refModel: entity.refModel,
-          refId: entity.refId,
-        },
-        ...(mode === 'inherent' && isOwner
-          ? { inherentTo: { refModel, refId } }
-          : {}),
-      }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Failed to add association');
+    if (!localStorage.getItem('token')) {
+      setError(
+        'Please log in or create an account to add associations.'
+      );
+      return;
     }
 
-    await fetchAssociations();
-    onAssociationChange?.();
-    setShowSearch(false);
+    if (!entity?.refModel || !entity?.refId) {
+      setError('Please select a valid entity.');
+      return;
+    }
 
     if (
-      selectedEntity &&
-      entity.refModel === selectedEntity.refModel &&
-      String(entity.refId) === String(selectedEntity.refId)
+      entity.refModel === refModel &&
+      String(entity.refId) === String(refId)
     ) {
-      clearSelection();
+      setError('An entity cannot be associated with itself.');
+      return;
     }
-  } catch (err) {
-    setError(err.message);
-  } finally {
-    setSaving(false);
-  }
-};
 
+    setSaving(true);
+    setError('');
+
+    try {
+      const response = await fetch(`${API_URL}/associations`, {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify({
+          subject: { refModel, refId },
+          association: {
+            refModel: entity.refModel,
+            refId: entity.refId,
+          },
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || 'Failed to add association'
+        );
+      }
+
+      refreshAssociations();
+      setShowSearch(false);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const handleRemove = async (entity) => {
     if (saving) return;
+
+    if (!localStorage.getItem('token')) {
+      setError(
+        'Please log in to remove associations.'
+      );
+      return;
+    }
 
     setSaving(true);
     setError('');
@@ -184,11 +196,12 @@ const handleAdd = async (entity, mode = associationMode) => {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to remove association');
+        throw new Error(
+          data.error || 'Failed to remove association'
+        );
       }
 
-      await fetchAssociations();
-      onAssociationChange?.();
+      refreshAssociations();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -198,14 +211,18 @@ const handleAdd = async (entity, mode = associationMode) => {
 
   const renderEntityName = (entity) => {
     const entityUrl = getEntityUrl(entity);
+    const displayName = entity.name || 'Unnamed entity';
 
     return entityUrl ? (
-      <Link to={entityUrl} className="associations__name">
-        {entity.name || 'Unnamed entity'}
+      <Link
+        to={entityUrl}
+        className="associations__name"
+      >
+        {displayName}
       </Link>
     ) : (
       <span className="associations__name">
-        {entity.name || 'Unnamed entity'}
+        {displayName}
       </span>
     );
   };
@@ -215,10 +232,17 @@ const handleAdd = async (entity, mode = associationMode) => {
       {selectedEntity && (
         <div className="associations__selection">
           <span>
-            Selected: <strong>{selectedEntity.name || selectedEntity.refModel}</strong>
+            Selected:{' '}
+            <strong>
+              {selectedEntity.name ||
+                selectedEntity.refModel}
+            </strong>
           </span>
 
-          <button type="button" onClick={clearSelection}>
+          <button
+            type="button"
+            onClick={clearSelection}
+          >
             Clear Selection
           </button>
         </div>
@@ -233,6 +257,7 @@ const handleAdd = async (entity, mode = associationMode) => {
                 refModel,
                 refId,
                 name,
+                isOwner,
               })
             }
             disabled={!refId}
@@ -242,49 +267,30 @@ const handleAdd = async (entity, mode = associationMode) => {
         )}
 
         {hasOtherSelection && (
-          <>
-            {isOwner && (
-              <div className="associations__mode">
-                <label>
-                  <input
-                    type="radio"
-                    name="selectedAssociationMode"
-                    checked={associationMode === 'personal'}
-                    onChange={() => setAssociationMode('personal')}
-                  />
-                  Personal association
-                </label>
-
-                <label>
-                  <input
-                    type="radio"
-                    name="selectedAssociationMode"
-                    checked={associationMode === 'inherent'}
-                    onChange={() => setAssociationMode('inherent')}
-                  />
-                  Inherent to this content
-                </label>
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={() => handleAdd(selectedEntity)}
-              disabled={saving}
-            >
-              {saving ? 'Associating...' : 'Associate with Selected'}
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={() =>
+              handleAdd(selectedEntity)
+            }
+            disabled={saving}
+          >
+            {saving
+              ? 'Associating...'
+              : 'Associate with Selected'}
+          </button>
         )}
       </div>
 
       <div className="associations__header">
         <h2>Associations</h2>
+
         <button
           type="button"
           onClick={() => {
             if (!localStorage.getItem('token')) {
-              setError('Please log in or create an account to add associations.');
+              setError(
+                'Please log in or create an account to add associations.'
+              );
               return;
             }
 
@@ -299,181 +305,133 @@ const handleAdd = async (entity, mode = associationMode) => {
 
       {showSearch && (
         <div className="associations__search">
-          {isOwner && (
-            <div className="associations__mode">
-              <label>
-                <input
-                  type="radio"
-                  name="associationMode"
-                  value="personal"
-                  checked={associationMode === 'personal'}
-                  onChange={() => setAssociationMode('personal')}
-                />
-                Personal association
-              </label>
-
-              <label>
-                <input
-                  type="radio"
-                  name="associationMode"
-                  value="inherent"
-                  checked={associationMode === 'inherent'}
-                  onChange={() => setAssociationMode('inherent')}
-                />
-                Inherent to this content
-              </label>
-            </div>
-          )}
-
           <EntitySearch
             onSelect={handleAdd}
             excludeEntity={{ refModel, refId }}
           />
 
-          {saving && <p>Saving association...</p>}
+          {saving && (
+            <p>Saving association...</p>
+          )}
         </div>
       )}
 
-
-      {error && (
-        <p className="associations__error" role="alert">
-          {error}
+      {(error || associationsError) && (
+        <p
+          className="associations__error"
+          role="alert"
+        >
+          {error || associationsError}
         </p>
       )}
 
       {loading ? (
-        <p>Loading associations...</p>
+        <p className="associations__empty">
+          Loading associations...
+        </p>
+      ) : commonAssociations.length === 0 ? (
+        <p className="associations__empty">
+          No associations yet. Add one to start connecting this entity.
+        </p>
       ) : (
-        <>        
-          <h3>Author's Associations</h3>
+        <div className="associations__groups">
+          {sortedGroups.map(([type, entities]) => (
+            <div
+              className="associations__group"
+              key={type}
+            >
+              <h3 className="associations__group-heading">
+                {TYPE_LABELS[type] || type}
 
-          {commonAssociations.filter((entity) => entity.inherent).length === 0 ? (
-            <p className="associations__empty">
-              No author-defined associations yet.
-            </p>
-          ) : (
-            <ul className="associations__list">
-              {commonAssociations
-                .filter((entity) => entity.inherent)
-                .map((entity) => (
-                  <li
-                    key={`${entity.refModel}:${entity.refId}`}
-                    className="associations__item"
-                  >
-                    <div className="associations__details">
-                      {renderEntityName(entity)}
+                <span className="associations__group-count">
+                  {entities.length}
+                </span>
+              </h3>
 
-                      <span className="associations__type">
-                        {entity.refModel} · {entity.count}{' '}
-                        {entity.count === 1 ? 'user' : 'users'}
-                      </span>
-                    </div>
+              <ul className="associations__list">
+                {entities.map((entity) => {
+                  const key =
+                    `${entity.refModel}:${entity.refId}`;
 
-                    {isOwner && (
-                      <span className="associations__type">
-                        Author-defined
-                      </span>
-                    )}
-                  </li>
-                ))}
-            </ul>
-          )}
+                  const personal =
+                    personalByKey.get(key);
 
-          <h3>Your Associations</h3>
+                  const inherent =
+                    Boolean(entity.inherent);
 
-          {associations.length === 0 ? (
-            <p className="associations__empty">
-              {localStorage.getItem('token')
-                ? 'You have not added any associations yet.'
-                : 'Log in or create an account to build your own associations.'}
-            </p>
-          ) : (
-            <ul className="associations__list">
-              {associations.map((association) => {
-                const entity = getAssociatedEntity(association);
-
-                return (
-                  <li
-                    key={association._id}
-                    className="associations__item"
-                  >  
-                    <div className="associations__details">
-                      {renderEntityName(entity)}
-
-                      <span className="associations__type">
-                        {entity.refModel}
-                      </span>
-
-                      {association.inherentTo && (
-                        <span className="associations__type">
-                          Inherent
-                        </span>
-                      )}
-                    </div>
-                    
-                    {isOwner && !association.inherentTo && (
-                      <button
-                        type="button"
-                        onClick={() => handleAdd(entity, 'inherent')}
-                        disabled={saving}
-                      >
-                        Make Inherent
-                      </button>
-                    )}
-
-                    <button
-                      type="button"
-                      className="associations__remove"
-                      onClick={() => handleRemove(entity)}
-                      disabled={saving}
-                      aria-label={`Remove association with ${entity.name || entity.refModel}`}
+                  return (
+                    <li
+                      key={key}
+                      className={
+                        `associations__item${
+                          type === 'Quote'
+                            ? ' associations__item--quote'
+                            : ''
+                        }`
+                      }
                     >
-                      Remove
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+                      <div className="associations__details">
+                        {renderEntityName(entity)}
 
-          <h3>Common Associations</h3>
+                        <div className="associations__meta">
+                          {inherent && (
+                            <span className="associations__badge associations__badge--inherent">
+                              Author-defined
+                            </span>
+                          )}
 
-          {commonAssociations.length === 0 ? (
-            <p className="associations__empty">
-              No community associations yet.
-            </p>
-          ) : (
-            <ul className="associations__list">
-              {commonAssociations.map((entity) => {
-                const associated = isPersonallyAssociated(entity);
+                          {personal && (
+                            <span className="associations__badge associations__badge--personal">
+                              Yours
+                            </span>
+                          )}
 
-                return (
-                  <li
-                    key={`${entity.refModel}:${entity.refId}`}
-                    className="associations__item"
-                  >
-                    <div className="associations__details">
-                      {renderEntityName(entity)}
+                          <span className="associations__count">
+                            {entity.count}{' '}
+                            {entity.count === 1
+                              ? 'user'
+                              : 'users'}
+                          </span>
+                        </div>
+                      </div>
 
-                      <span className="associations__type">
-                        {entity.refModel} · {entity.count}{' '}
-                        {entity.count === 1 ? 'user' : 'users'}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleAdd(entity, 'personal')}
-                      disabled={saving || associated}
-                    >
-                      {associated ? 'Associated' : 'Associate'}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </>
+                      <div className="associations__item-actions">
+                        {personal ? (
+                          <button
+                            type="button"
+                            className="associations__remove"
+                            onClick={() =>
+                              handleRemove(entity)
+                            }
+                            disabled={saving}
+                            aria-label={
+                              `Remove association with ${
+                                entity.name ||
+                                entity.refModel
+                              }`
+                            }
+                          >
+                            Remove Association
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleAdd(entity)
+                            }
+                            disabled={saving}
+                          >
+                            Associate
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       )}
     </section>
   );

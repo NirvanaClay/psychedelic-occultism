@@ -1,68 +1,36 @@
-
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+
 import EntitySearch from './EntitySearch';
 import { getEntityUrl } from '../config/entityRoutes';
+import { useEntityAssociations } from '../Context/EntityAssociationsContext';
+
 import '../Styles/contentEntities.scss';
 
 const API_URL = 'http://localhost:3001/api';
 
-const ContentEntities = ({ refModel, refId, isOwner = false, onAssociationChange }) => {
-  const [entities, setEntities] = useState([]);
+const ContentEntities = ({
+  refModel,
+  refId,
+  isOwner = false,
+}) => {
+  const {
+    associations,
+    loading,
+    error: associationsError,
+    refreshAssociations,
+  } = useEntityAssociations();
+
   const [activeType, setActiveType] = useState('');
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const fetchEntities = useCallback(async (signal) => {
-    if (!refModel || !refId) {
-      setEntities([]);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError('');
-
-    try {
-      const response = await fetch(
-        `${API_URL}/associations/common/${encodeURIComponent(refModel)}/${encodeURIComponent(refId)}`,
-        { signal }
-      );
-
-      if (!response.ok) {
-        throw new Error('Failed to load content entities');
-      }
-
-      const data = await response.json();
-
-      if (signal?.aborted) return;
-
-      setEntities(
-        (data.associations || []).filter(
-          (entity) =>
-            entity.inherent &&
-            (entity.refModel === 'Concept' || entity.refModel === 'Experience')
-        )
-      );
-    } catch (err) {
-      if (err.name !== 'AbortError') {
-        setError(err.message);
-      }
-    } finally {
-      if (!signal?.aborted) {
-        setLoading(false);
-      }
-    }
-  }, [refModel, refId]);
-
-  useEffect(() => {
-    const controller = new AbortController();
-
-    fetchEntities(controller.signal);
-
-    return () => controller.abort();
-  }, [fetchEntities]);
+  const entities = associations.filter(
+    (entity) =>
+      entity.inherent &&
+      (entity.refModel === 'Concept' ||
+        entity.refModel === 'Experience')
+  );
 
   const handleAdd = async (entity) => {
     if (!isOwner || saving) return;
@@ -100,9 +68,8 @@ const ContentEntities = ({ refModel, refId, isOwner = false, onAssociationChange
         throw new Error(data.error || 'Failed to add association');
       }
 
-      await fetchEntities();
       setActiveType('');
-      onAssociationChange?.();
+      refreshAssociations();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -111,7 +78,9 @@ const ContentEntities = ({ refModel, refId, isOwner = false, onAssociationChange
   };
 
   const renderEntities = (type) => {
-    const filtered = entities.filter((entity) => entity.refModel === type);
+    const filtered = entities.filter(
+      (entity) => entity.refModel === type
+    );
 
     if (filtered.length === 0) {
       return (
@@ -151,9 +120,9 @@ const ContentEntities = ({ refModel, refId, isOwner = false, onAssociationChange
         Explore the concepts and experiences identified within this content.
       </p>
 
-      {error && (
+      {(error || associationsError) && (
         <p className="content-entities__error" role="alert">
-          {error}
+          {error || associationsError}
         </p>
       )}
 
@@ -168,10 +137,16 @@ const ContentEntities = ({ refModel, refId, isOwner = false, onAssociationChange
               {isOwner && (
                 <button
                   type="button"
-                  onClick={() => setActiveType(activeType === 'Concept' ? '' : 'Concept')}
+                  onClick={() =>
+                    setActiveType(
+                      activeType === 'Concept' ? '' : 'Concept'
+                    )
+                  }
                   disabled={saving}
                 >
-                  {activeType === 'Concept' ? 'Cancel' : '+ Add Concept'}
+                  {activeType === 'Concept'
+                    ? 'Cancel'
+                    : '+ Add Concept'}
                 </button>
               )}
             </div>
@@ -185,6 +160,7 @@ const ContentEntities = ({ refModel, refId, isOwner = false, onAssociationChange
                   onSelect={handleAdd}
                   excludeEntity={{ refModel, refId }}
                 />
+
                 {saving && <p>Saving association...</p>}
               </div>
             )}
@@ -197,10 +173,18 @@ const ContentEntities = ({ refModel, refId, isOwner = false, onAssociationChange
               {isOwner && (
                 <button
                   type="button"
-                  onClick={() => setActiveType(activeType === 'Experience' ? '' : 'Experience')}
+                  onClick={() =>
+                    setActiveType(
+                      activeType === 'Experience'
+                        ? ''
+                        : 'Experience'
+                    )
+                  }
                   disabled={saving}
                 >
-                  {activeType === 'Experience' ? 'Cancel' : '+ Add Experience'}
+                  {activeType === 'Experience'
+                    ? 'Cancel'
+                    : '+ Add Experience'}
                 </button>
               )}
             </div>
@@ -214,6 +198,7 @@ const ContentEntities = ({ refModel, refId, isOwner = false, onAssociationChange
                   onSelect={handleAdd}
                   excludeEntity={{ refModel, refId }}
                 />
+
                 {saving && <p>Saving association...</p>}
               </div>
             )}

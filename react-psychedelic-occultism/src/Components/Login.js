@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
-import { jwtDecode } from 'jwt-decode';
 
 import { useAuth } from "../Hooks/useAuth";
 
 import '../Styles/login.css';
 
-const LoginForm = ({ setIsLoggedIn, user, setUser }) => {
+const LoginForm = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState('');
@@ -15,6 +14,8 @@ const LoginForm = ({ setIsLoggedIn, user, setUser }) => {
 
   const location = useLocation();
   const navigate = useNavigate();
+
+  const { login } = useAuth();
 
 
   const from = location.state?.from;
@@ -29,21 +30,24 @@ const LoginForm = ({ setIsLoggedIn, user, setUser }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
-      const res = await axios.post('http://localhost:3001/api/auth/login', { username, password });
-      console.log('Login response:', res.data);
-      const token = res.data.token
-      localStorage.setItem('token', token);
-      const decodedUser = jwtDecode(token);
-      setUser(decodedUser);
-      // setIsLoggedIn(true);
-      setErrorMessage(''); // Clear any previous errors
+      const res = await axios.post(
+        'http://localhost:3001/api/auth/login',
+        { username, password }
+      );
+
+      await login(res.data.token);
+
+      setErrorMessage('');
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      setErrorMessage(error.response?.data?.message || 'Login failed. Please try again.');
+      setErrorMessage(
+        error.response?.data?.message ||
+        'Login failed. Please try again.'
+      );
     }
   };
-  
 
   return (
     <div id='login'>

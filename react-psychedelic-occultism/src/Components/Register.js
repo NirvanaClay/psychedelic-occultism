@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import axios from 'axios';
-import { jwtDecode } from 'jwt-decode';
+
+import { useAuth } from '../Hooks/useAuth';
 
 import '../Styles/register.css';
 
-const RegisterForm = ({ setUser }) => {
+const RegisterForm = () => {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -15,22 +16,30 @@ const RegisterForm = ({ setUser }) => {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const { login } = useAuth();
+
   const redirectTo = location.state?.from
     ? `${location.state.from.pathname}${location.state.from.search || ''}${location.state.from.hash || ''}`
     : '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
     try {
-      const res = await axios.post('http://localhost:3001/api/auth/register', { username, email, password });
-      const token = res.data.token;
-      localStorage.setItem('token', token);
-      const decodedUser = jwtDecode(token);
-      setUser(decodedUser);
+      const res = await axios.post(
+        'http://localhost:3001/api/auth/register',
+        { username, email, password }
+      );
+
+      await login(res.data.token);
+
       setErrorMessage('');
       navigate(redirectTo, { replace: true });
     } catch (error) {
-      setErrorMessage(error.response?.data?.message || 'Registration failed');
+      setErrorMessage(
+        error.response?.data?.message ||
+        'Registration failed'
+      );
     }
   };
 
